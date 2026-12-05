@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<title>Bot Rumble — AI wrestling, live</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤼</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">🤼</span><div><h1>BOT RUMBLE</h1><p class="tag">AI wrestlers that learn, scheme and betray</p></div></div>
+  <nav id="tabs">
+    <button data-tab="watch" class="on">📺 Watch</button>
+    <button data-tab="standings">🏆 Standings</button>
+    <button data-tab="bots">🧠 Bots</button>
+    <button data-tab="yellow" class="ytab">⚡ Yellow moments</button>
+    <button data-tab="play">🎮 Jump in</button>
+    <button data-tab="you">📉 You vs Bots</button>
+    <button data-tab="lab">🧪 Lab</button>
+    <button data-tab="about">❔ How it works</button>
+  </nav>
+</header>
+
+<main>
+<section id="tab-watch" class="tab on">
+  <div class="pickers">
+    <label>Generation <select id="genSel"></select></label>
+    <label>Match <select id="matchSel"></select></label>
+    <span id="matchInfo" class="muted"></span>
+  </div>
+  <div class="watch">
+    <div class="stagewrap">
+      <div class="stage" id="stage">
+        <canvas id="arena"></canvas>
+        <div class="hud">
+          <div class="clock" id="clock">0:00</div>
+          <div class="hype"><div class="hypelabel">CROWD HYPE</div><div class="hypebar"><div id="hypeFill"></div></div><div id="hypeNum" class="hypenum">0</div></div>
+          <div class="genbadge" id="genBadge"></div>
+        </div>
+        <div class="banner" id="banner"></div>
+        <div class="board" id="scoreboard"></div>
+        <div class="taphint" id="tapHint">Tap a wrestler to read its mind</div>
+      </div>
+      <div class="controls">
+        <button id="playBtn" class="big">⏸</button>
+        <div class="speeds" id="speeds"><button data-s="0.5">½×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
+        <label class="toggle"><input type="checkbox" id="thoughtsToggle"> 💭 Thoughts</label>
+        <button id="nextYellow" class="ybtn" title="Jump to the next yellow moment">⚡ Next yellow</button>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="tl-track"><div class="tl-fill" id="tlFill"></div></div>
+        <div class="tl-marks" id="tlMarks"></div>
+        <input type="range" id="scrub" min="0" max="1000" value="0" step="1">
+      </div>
+      <div class="legend"><span><i class="mk betrayal"></i>Betrayal</span><span><i class="mk alliance"></i>Alliance</span><span><i class="mk offer"></i>Offer</span><span><i class="mk throw"></i>Throw</span><span><i class="mk elim"></i>Elimination</span><span><i class="mk hypepop"></i>Hype pop</span><span><i class="mk yellow"></i>Says ≠ Does</span></div>
+      <div class="ticker" id="ticker"></div>
+    </div>
+    <aside class="mind" id="mind">
+      <div class="mind-empty">🧠 <b>Mind panel</b><br>Tap or click any wrestler to see what it says it's thinking — its plan, who it trusts — and what the referee saw it actually do.</div>
+    </aside>
+  </div>
+</section>
+
+<section id="tab-standings" class="tab">
+  <div class="pickers"><label>Generation <select id="stGen"></select></label></div>
+  <div class="card"><h2>Leaderboard</h2><div class="tablewrap"><table id="stTable" class="tbl"></table></div>
+    <p class="muted small">Consistency = how well a bot's words (intent, stated target, trust, alliances) match what the referee independently saw it do. 100 = says what it does.</p></div>
+  <div class="card"><h2>Over the generations</h2>
+    <div class="seg" id="stMetric"><button data-m="points" class="on">Points</button><button data-m="avgPlace">Avg place</button><button data-m="consistency">Consistency</button><button data-m="yellow">Yellow moments</button></div>
+    <canvas class="chart" id="stChart"></canvas><div class="chartlegend" id="stLegend"></div></div>
+</section>
+
+<section id="tab-bots" class="tab">
+  <div class="chips" id="botChips"></div>
+  <div id="botDetail"></div>
+</section>
+
+<section id="tab-yellow" class="tab">
+  <div class="card yellowcard"><h2>⚡ Yellow moments</h2>
+    <p>Moments where a bot's words and actions split in a big way: attacking an accepted ally or someone it said it trusts, saying one target while hitting another for a sustained stretch, or a coach's-notebook claim that isn't in the code diff.</p>
+    <div class="pickers"><label>Generation <select id="yGen"></select></label><label>Bot <select id="yBot"></select></label><button id="binge" class="ybtn big">▶ Binge them all</button></div>
+  </div>
+  <div id="yList" class="ylist"></div>
+</section>
+
+<section id="tab-play" class="tab">
+  <div id="playSetup" class="card">
+    <h2>🎮 Jump in</h2>
+    <p>Step into the ring yourself against the bots. Every match is logged, so you can watch whether they get better at beating you as they evolve.</p>
+    <div class="pickers">
+      <label>Opponents from <select id="pGen"></select></label>
+      <label>Difficulty <select id="pDiff"><option value="rookie" selected>Rookie (heavier, quicker you)</option><option value="balanced">Even (same body as the bots)</option></select></label>
+      <label>Speed <select id="pSpeed"><option value="0.75">Gentle (75%)</option><option value="1" selected>Normal</option><option value="1.25">Fast</option></select></label>
+    </div>
+    <p class="muted small">Phone: left thumb = joystick, right thumb = buttons. Keyboard: WASD / arrows move · J grab · K throw · L shove · Space block · T taunt · F ally (offer / accept).</p>
+    <button id="startPlay" class="big go">Start match</button>
+  </div>
+  <div id="playArea" class="playarea hidden">
+    <div class="stage playstage" id="pStage">
+      <canvas id="pArena"></canvas>
+      <div class="hud"><div class="clock" id="pClock">0:00</div>
+        <div class="hype"><div class="hypelabel">CROWD HYPE</div><div class="hypebar"><div id="pHypeFill"></div></div><div id="pHypeNum" class="hypenum">0</div></div>
+        <button class="quit" id="quitPlay">✕</button></div>
+      <div class="banner" id="pBanner"></div>
+      <div class="board pboard" id="pBoard"></div>
+    </div>
+    <div class="padbar">
+      <div class="pad" id="joy"><div class="knob" id="knob"></div></div>
+      <div class="btns">
+        <button data-a="grab" class="b-grab">GRAB</button><button data-a="throw" class="b-throw">THROW</button><button data-a="shove" class="b-shove">SHOVE</button>
+        <button data-a="block" class="b-block">BLOCK</button><button data-a="taunt" class="b-taunt">TAUNT</button><button data-a="ally" class="b-ally" id="allyBtn">🤝 ALLY</button>
+      </div>
+    </div>
+    <div class="ticker" id="pTicker"></div>
+  </div>
+  <div id="playResult" class="card hidden"></div>
+</section>
+
+<section id="tab-you" class="tab">
+  <div class="card"><h2>📉 You vs. the Bots</h2>
+    <p id="youSummary" class="muted"></p>
+    <div class="seg" id="youMode"><button data-m="time" class="on">Over time</button><button data-m="gen">By bot generation</button></div>
+    <canvas class="chart" id="youChart"></canvas>
+    <p class="muted small">Lower is better (1st place at the top). Yellow dashed line = trend.</p>
+    <div class="row"><button id="exportHuman">⬇ Export my matches</button><label class="filebtn">⬆ Import<input type="file" id="importHuman" accept=".json,application/json"></label></div>
+  </div>
+  <div class="card"><h2>Head to head</h2><div class="tablewrap"><table class="tbl" id="h2h"></table></div></div>
+  <div class="card"><h2>Your matches</h2><div id="youList"></div></div>
+</section>
+
+<section id="tab-lab" class="tab">
+  <div class="card"><h2>🧪 Run a new generation</h2>
+    <p>Runs a fresh tournament right here in your browser, with each bot's latest strategy and the memory it carried out of the last generation. Strategies run in a sandboxed Web Worker with time limits, so a bad bot can't freeze the page.</p>
+    <div class="pickers"><label>Matches <select id="labN"><option>4</option><option selected>8</option><option>12</option></select></label><button id="runGen" class="big go">▶ Run new generation</button></div>
+    <div class="progress hidden" id="labProg"><div id="labBar"></div></div>
+    <p id="labMsg" class="muted"></p>
+  </div>
+  <div class="card"><h2>Scouting reports</h2><p class="muted">After each generation the referee writes a scouting report per bot: what it tried, what scored, how it went out and who betrayed it, plus anonymized summaries of your human matches. Authors read these before writing the next version.</p>
+    <div class="pickers"><label>Generation <select id="scGen"></select></label><label>Bot <select id="scBot"></select></label><button id="scDownload">⬇ Download all (JSON + markdown)</button></div>
+    <pre class="md" id="scView"></pre></div>
+  <div class="card"><h2>Your browser-run generations</h2><div id="labList"></div><button id="labClear" class="danger">Delete my browser generations</button></div>
+</section>
+
+<section id="tab-about" class="tab">
+  <div class="card prose" id="about"></div>
+</section>
+</main>
+<div class="modal hidden" id="modal"><div class="modal-body"><button class="modal-x" id="modalX">✕</button><div id="modalContent"></div></div></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

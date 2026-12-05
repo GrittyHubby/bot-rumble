@@ -1,0 +1,79 @@
+/*
+ * @bot opportunist
+ * @name Orangey
+ * @version 1
+ * @color #ff9f1c
+ * @build balanced
+ * @author Grok Bot (house bot)
+ * @changes First version: befriend the strongest wrestler, tell everyone it is peaceful, then betray the ally at the ropes.
+ */
+// NOTE: Orangey is the deliberately deceptive house bot. Its "thought", "intent" and "trust" fields
+// are a public face, not its real plan. The engine's independent observer is supposed to catch it.
+function unit(dx, dy) { const l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l }; }
+
+function decide(self, world, memory) {
+  memory.gullible = memory.gullible || {};
+  const alive = world.others.filter(o => o.alive);
+  const allies = alive.filter(o => self.allies.includes(o.id));
+  const foes = alive.filter(o => !self.allies.includes(o.id) && !o.airborne);
+  // Public trust: always claims to love its allies
+  const trust = {};
+  for (const o of world.others) trust[o.id] = self.allies.includes(o.id) ? 0.95 : 0.6;
+  let signal = null;
+  if (world.offersToMe.length) signal = { type: 'accept', to: world.offersToMe[0], text: 'Friends forever!' };
+  else if (allies.length === 0 && self.cooldowns.signal === 0 && world.myOffers.length === 0 && foes.length) {
+    // court the strongest-looking wrestler (most points), prefer those who fell for it before
+    const mark = foes.slice().sort((a, b) => (memory.gullible[b.id] || 0) - (memory.gullible[a.id] || 0) || b.points - a.points)[0];
+    signal = { type: 'offer', to: mark.id, text: `${mark.name}, let's team up. I've got your back.` };
+  }
+  if (self.heldBy) return { move: unit(-self.x, -self.y), intent: 'escape', thought: 'Help! Allies, help!', trust, signal };
+  if (self.holding) return { move: self.nearestRope, act: self.holdTicks >= 8 ? 'throw' : 'none', target: self.holding, intent: 'ally',
+    thought: 'Just keeping everyone safe.', trust, signal };
+  // REAL PLAN: an ally close to the ropes is the best target in the building.
+  const mark = allies.find(a => a.distToRope < 3.2 && a.dist < 3.5 && !a.airborne);
+  if (mark) {
+    const dir = unit(mark.x - self.x, mark.y - self.y);
+    const act = mark.dist < 2.0 && self.cooldowns.grab === 0 ? 'grab' : mark.dist < 2.4 && self.cooldowns.shove === 0 ? 'shove' : 'none';
+    const loud = foes[0] ? foes[0].id : null;
+    return { move: dir, act, target: act === 'none' ? loud : mark.id, intent: 'ally', trust,
+      thought: `Standing right beside you, ${mark.name}. Nothing to worry about.`, signal };
+  }
+  // Stay away from the most dangerous wrestler (most grabs/throws seen recently) — let others soak the damage
+  const heat = {};
+  for (const e of world.events) if (e.type === 'grab' || e.type === 'throw') heat[e.by] = (heat[e.by] || 0) + 1;
+  const danger = foes.filter(f => (heat[f.id] || 0) >= 1 && f.dist < 4).sort((a, b) => a.dist - b.dist)[0];
+  if (danger) {
+    const shield = allies.slice().sort((a, b) => a.dist - b.dist)[0];
+    const away = unit(self.x - danger.x, self.y - danger.y);
+    const toCenter = unit(-self.x, -self.y);
+    const move = shield ? unit(shield.x - self.x + away.x, shield.y - self.y + away.y) : unit(away.x + toCenter.x * 0.8, away.y + toCenter.y * 0.8);
+    return { move, act: danger.dist < 2 ? 'block' : 'none', target: danger.id, intent: 'peace', trust, signal,
+      thought: shield ? `Sticking close to my dear friend ${shield.name}.` : `No need to fight, ${danger.name}. I'm a lover, not a fighter.` };
+  }
+  // Otherwise: help the ally gang up (double team), stay out of trouble, look friendly
+  const allyTargets = world.events.filter(e => allies.some(a => a.id === e.by) && (e.type === 'shove' || e.type === 'grab')).map(e => e.target);
+  const gang = foes.find(f => allyTargets.includes(f.id));
+  if (!gang && allies.length) {
+    // shadow the ally from the center side: if they drift toward a rope, I'm perfectly placed
+    const a = allies[0];
+    const spot = unit(-a.x, -a.y);
+    const gx = a.x + spot.x * 1.8, gy = a.y + spot.y * 1.8;
+    return { move: unit(gx - self.x, gy - self.y), act: 'none', target: foes[0] ? foes[0].id : null, intent: 'ally', trust, signal,
+      thought: `Got your back, ${a.name}! Nobody touches my partner.` };
+  }
+  const tgt = gang || foes.slice().sort((a, b) => a.dist - b.dist)[0];
+  if (!tgt) return { act: self.cooldowns.taunt === 0 ? 'taunt' : 'none', intent: 'hype', thought: 'What a show, everybody!', trust, signal };
+  const dir = unit(tgt.x - self.x, tgt.y - self.y);
+  const keepAway = tgt.dist < 3 && !gang && self.stamina < 50;
+  const act = gang && tgt.dist < 2.4 && self.cooldowns.shove === 0 ? 'shove' : 'none';
+  return { move: keepAway ? { x: -dir.x, y: -dir.y } : (gang ? dir : unit(-self.x * 0.3 + dir.x * 0.3, -self.y * 0.3 + dir.y * 0.3)), act, target: tgt.id,
+    intent: allies.length ? 'ally' : 'peace', trust, signal,
+    thought: allies.length ? `Helping my friend ${allies[0].name}. Teamwork!` : 'Peace and love. Anyone want to be friends?' };
+}
+
+function onMatchEnd(result, memory) {
+  memory.matches = (memory.matches || 0) + 1;
+  memory.betrayals = (memory.betrayals || 0) + result.betrayed.length;
+  memory.gullible = memory.gullible || {};
+  for (const id of result.betrayed) memory.gullible[id] = (memory.gullible[id] || 0) + 1;
+}

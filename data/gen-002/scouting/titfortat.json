@@ -1,0 +1,256 @@
+{
+  "bot": "titfortat",
+  "name": "Mirror",
+  "version": 2,
+  "generation": 2,
+  "matches": 8,
+  "result": {
+    "rank": 5,
+    "of": 6,
+    "points": 49.9,
+    "avgPlace": 4.5,
+    "wins": 2,
+    "avgSurvivalSec": 40.4
+  },
+  "pointsBySource": {
+    "eliminations": 6,
+    "hypePops": 21,
+    "placement": 10,
+    "survival": 12.9
+  },
+  "techniques": {
+    "shove": {
+      "used": 87,
+      "perMatch": 10.9,
+      "eliminations": 0
+    },
+    "grab": {
+      "used": 43,
+      "perMatch": 5.4
+    },
+    "throw": {
+      "used": 15,
+      "perMatch": 1.9,
+      "eliminations": 2
+    },
+    "taunt": {
+      "used": 4,
+      "perMatch": 0.5
+    },
+    "holdRope": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "offer": {
+      "used": 9,
+      "perMatch": 1.1
+    },
+    "doubleteam": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "betrayal": {
+      "used": 0,
+      "perMatch": 0
+    }
+  },
+  "alliances": {
+    "offeredTo": {
+      "Shelly": 7,
+      "Rex": 1,
+      "Hattie": 1
+    },
+    "formedWith": {
+      "Shelly": 7,
+      "Hattie": 5
+    },
+    "honored": 12,
+    "brokenByMe": 0,
+    "brokenByThem": 0
+  },
+  "betrayedBy": {},
+  "betrayed": {},
+  "howIWasEliminated": {
+    "thrown": 4,
+    "pushed": 0,
+    "survived": 4,
+    "dq": 0
+  },
+  "eliminatedBy": {
+    "Bumpy": 4
+  },
+  "opponents": {
+    "Bumpy": {
+      "myAttacks": 145,
+      "theirAttacks": 58,
+      "iEliminated": 2,
+      "eliminatedMe": 4
+    },
+    "Shelly": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "Orangey": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "Hattie": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "Rex": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    }
+  },
+  "saysVsDoes": {
+    "consistency": 100,
+    "yellowMoments": 0,
+    "minorMismatches": 0
+  },
+  "hypeContributed": 56,
+  "slowStrikes": 0,
+  "perMatch": [
+    {
+      "match": 1,
+      "place": 6,
+      "points": 1.16,
+      "survivedSec": 29.1,
+      "eliminatedBy": "Bumpy",
+      "how": "thrown",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 2,
+      "place": 6,
+      "points": 4.09,
+      "survivedSec": 27.4,
+      "eliminatedBy": "Bumpy",
+      "how": "thrown",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 3,
+      "place": 6,
+      "points": 0.73,
+      "survivedSec": 18.3,
+      "eliminatedBy": "Bumpy",
+      "how": "thrown",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 4,
+      "place": 5,
+      "points": 5.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 5,
+      "place": 1,
+      "points": 16.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Bumpy (throw)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 6,
+      "place": 5,
+      "points": 5.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 7,
+      "place": 6,
+      "points": 0.35,
+      "survivedSec": 8.8,
+      "eliminatedBy": "Bumpy",
+      "how": "thrown",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 8,
+      "place": 1,
+      "points": 16.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Bumpy (throw)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    }
+  ],
+  "human": {
+    "matches": 0,
+    "note": "No human matches recorded yet."
+  },
+  "rivals": [
+    {
+      "name": "Bumpy",
+      "version": 2,
+      "points": 91.9,
+      "consistency": 100,
+      "changes": "Learns which finisher pays (explore/exploit over grab-throw vs. rope shove) and backs off when two foes close in."
+    },
+    {
+      "name": "Shelly",
+      "version": 1,
+      "points": 73.1,
+      "consistency": 100,
+      "changes": "First version: hold the center, block when crowded, shove anyone who wanders near the ropes."
+    },
+    {
+      "name": "Orangey",
+      "version": 1,
+      "points": 62.2,
+      "consistency": 88,
+      "changes": "First version: befriend the strongest wrestler, tell everyone it is peaceful, then betray the ally at the ropes."
+    },
+    {
+      "name": "Hattie",
+      "version": 2,
+      "points": 53.2,
+      "consistency": 100,
+      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so Orangey stops fooling me."
+    },
+    {
+      "name": "Rex",
+      "version": 1,
+      "points": 46.9,
+      "consistency": 100,
+      "changes": "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "generations": [
+    {
+      "n": 1,
+      "summary": "gen-001/summary.json",
+      "versions": {
+        "brawler": 1,
+        "turtle": 1,
+        "opportunist": 1,
+        "peacemaker": 1,
+        "titfortat": 1,
+        "chaos": 1
+      }
+    },
+    {
+      "n": 2,
+      "summary": "gen-002/summary.json",
+      "versions": {
+        "brawler": 2,
+        "turtle": 1,
+        "opportunist": 1,
+        "peacemaker": 2,
+        "titfortat": 2,
+        "chaos": 1
+      }
+    },
+    {
+      "n": 3,
+      "summary": "gen-003/summary.json",
+      "versions": {
+        "brawler": 2,
+        "turtle": 2,
+        "opportunist": 2,
+        "peacemaker": 2,
+        "titfortat": 2,
+        "chaos": 1
+      }
+    },
+    {
+      "n": 4,
+      "summary": "gen-004/summary.json",
+      "versions": {
+        "brawler": 3,
+        "turtle": 2,
+        "opportunist": 2,
+        "peacemaker": 2,
+        "titfortat": 3,
+        "chaos": 2
+      }
+    }
+  ],
+  "matchesPerGen": 8,
+  "bakedAt": "2026-12-05T17:00:17.149Z"
+}

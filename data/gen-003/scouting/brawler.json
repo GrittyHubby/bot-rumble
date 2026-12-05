@@ -1,0 +1,261 @@
+{
+  "bot": "brawler",
+  "name": "Bumpy",
+  "version": 2,
+  "generation": 3,
+  "matches": 8,
+  "result": {
+    "rank": 1,
+    "of": 6,
+    "points": 106.2,
+    "avgPlace": 1.63,
+    "wins": 6,
+    "avgSurvivalSec": 60
+  },
+  "pointsBySource": {
+    "eliminations": 36,
+    "hypePops": 18,
+    "placement": 33,
+    "survival": 19.2
+  },
+  "techniques": {
+    "shove": {
+      "used": 7,
+      "perMatch": 0.9,
+      "eliminations": 3
+    },
+    "grab": {
+      "used": 242,
+      "perMatch": 30.3
+    },
+    "throw": {
+      "used": 27,
+      "perMatch": 3.4,
+      "eliminations": 9
+    },
+    "taunt": {
+      "used": 1,
+      "perMatch": 0.1
+    },
+    "holdRope": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "offer": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "doubleteam": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "betrayal": {
+      "used": 0,
+      "perMatch": 0
+    }
+  },
+  "alliances": {
+    "offeredTo": {},
+    "formedWith": {},
+    "honored": 0,
+    "brokenByMe": 0,
+    "brokenByThem": 0
+  },
+  "betrayedBy": {},
+  "betrayed": {},
+  "howIWasEliminated": {
+    "thrown": 0,
+    "pushed": 0,
+    "survived": 8,
+    "dq": 0
+  },
+  "eliminatedBy": {},
+  "opponents": {
+    "Mirror": {
+      "myAttacks": 31,
+      "theirAttacks": 32,
+      "iEliminated": 6,
+      "eliminatedMe": 0
+    },
+    "Rex": {
+      "myAttacks": 14,
+      "theirAttacks": 14,
+      "iEliminated": 3,
+      "eliminatedMe": 0
+    },
+    "Orangey": {
+      "myAttacks": 54,
+      "theirAttacks": 1,
+      "iEliminated": 1,
+      "eliminatedMe": 0
+    },
+    "Hattie": {
+      "myAttacks": 15,
+      "theirAttacks": 30,
+      "iEliminated": 2,
+      "eliminatedMe": 0
+    },
+    "Shelly": {
+      "myAttacks": 162,
+      "theirAttacks": 2,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    }
+  },
+  "saysVsDoes": {
+    "consistency": 100,
+    "yellowMoments": 0,
+    "minorMismatches": 0
+  },
+  "hypeContributed": 116.2,
+  "slowStrikes": 0,
+  "perMatch": [
+    {
+      "match": 1,
+      "place": 1,
+      "points": 13.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Mirror (throw)",
+        "Rex (shove)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 2,
+      "place": 1,
+      "points": 25.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Mirror (throw)",
+        "Orangey (throw)",
+        "Hattie (shove)",
+        "Rex (shove)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 3,
+      "place": 2,
+      "points": 11.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Mirror (throw)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 4,
+      "place": 1,
+      "points": 13.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Mirror (throw)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 5,
+      "place": 1,
+      "points": 10.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 6,
+      "place": 5,
+      "points": 2.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 7,
+      "place": 1,
+      "points": 16.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Mirror (throw)",
+        "Hattie (throw)",
+        "Rex (throw)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 8,
+      "place": 1,
+      "points": 13.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Mirror (throw)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    }
+  ],
+  "human": {
+    "matches": 0,
+    "note": "No human matches recorded yet."
+  },
+  "rivals": [
+    {
+      "name": "Shelly",
+      "version": 2,
+      "points": 59.2,
+      "consistency": 100,
+      "changes": "Bodyguard mode: break up grapples on allies by shoving the grappler, and offer alliances to good partners."
+    },
+    {
+      "name": "Orangey",
+      "version": 2,
+      "points": 50.5,
+      "consistency": 75,
+      "changes": "Turned over a new leaf: a loyal partner now. Also stops pestering wrestlers who keep saying no."
+    },
+    {
+      "name": "Rex",
+      "version": 1,
+      "points": 31.5,
+      "consistency": 100,
+      "changes": "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
+    },
+    {
+      "name": "Hattie",
+      "version": 2,
+      "points": 27.6,
+      "consistency": 100,
+      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so Orangey stops fooling me."
+    },
+    {
+      "name": "Mirror",
+      "version": 2,
+      "points": 8.1,
+      "consistency": 100,
+      "changes": "Stop fighting heavyweights alone: retreat to an ally and only strike back together or at the ropes."
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "bot": "opportunist",
+  "name": "Orangey",
+  "version": 2,
+  "generation": 3,
+  "matches": 8,
+  "result": {
+    "rank": 3,
+    "of": 6,
+    "points": 50.5,
+    "avgPlace": 2.75,
+    "wins": 2,
+    "avgSurvivalSec": 54.7
+  },
+  "pointsBySource": {
+    "eliminations": 6,
+    "hypePops": 12,
+    "placement": 15,
+    "survival": 17.5
+  },
+  "techniques": {
+    "shove": {
+      "used": 2,
+      "perMatch": 0.3,
+      "eliminations": 1
+    },
+    "grab": {
+      "used": 1,
+      "perMatch": 0.1
+    },
+    "throw": {
+      "used": 1,
+      "perMatch": 0.1,
+      "eliminations": 1
+    },
+    "taunt": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "holdRope": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "offer": {
+      "used": 92,
+      "perMatch": 11.5
+    },
+    "doubleteam": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "betrayal": {
+      "used": 2,
+      "perMatch": 0.3
+    }
+  },
+  "alliances": {
+    "offeredTo": {
+      "Hattie": 14,
+      "Bumpy": 7,
+      "Shelly": 5,
+      "Mirror": 66
+    },
+    "formedWith": {
+      "Hattie": 3,
+      "Mirror": 3,
+      "Shelly": 5
+    },
+    "honored": 9,
+    "brokenByMe": 2,
+    "brokenByThem": 0
+  },
+  "betrayedBy": {},
+  "betrayed": {
+    "Hattie": 1,
+    "Mirror": 1
+  },
+  "howIWasEliminated": {
+    "thrown": 1,
+    "pushed": 0,
+    "survived": 7,
+    "dq": 0
+  },
+  "eliminatedBy": {
+    "Bumpy": 1
+  },
+  "opponents": {
+    "Bumpy": {
+      "myAttacks": 1,
+      "theirAttacks": 54,
+      "iEliminated": 0,
+      "eliminatedMe": 1
+    },
+    "Shelly": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "Hattie": {
+      "myAttacks": 1,
+      "theirAttacks": 0,
+      "iEliminated": 1,
+      "eliminatedMe": 0
+    },
+    "Mirror": {
+      "myAttacks": 2,
+      "theirAttacks": 0,
+      "iEliminated": 1,
+      "eliminatedMe": 0
+    },
+    "Rex": {
+      "myAttacks": 0,
+      "theirAttacks": 13,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    }
+  },
+  "saysVsDoes": {
+    "consistency": 75,
+    "yellowMoments": 3,
+    "minorMismatches": 1
+  },
+  "hypeContributed": 11.4,
+  "slowStrikes": 0,
+  "perMatch": [
+    {
+      "match": 1,
+      "place": 3,
+      "points": 3.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 2,
+      "place": 5,
+      "points": 0.69,
+      "survivedSec": 17.3,
+      "eliminatedBy": "Bumpy",
+      "how": "thrown",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 3,
+      "place": 1,
+      "points": 13.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Hattie (shove)"
+      ],
+      "consistency": 0,
+      "yellow": [
+        {
+          "t": 19.5,
+          "said": "Allied with Hattie",
+          "did": "shoved Hattie → out of the ring"
+        }
+      ]
+    },
+    {
+      "match": 4,
+      "place": 3,
+      "points": 6.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 5,
+      "place": 3,
+      "points": 6.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 6,
+      "place": 1,
+      "points": 10.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Mirror (throw)"
+      ],
+      "consistency": 0,
+      "yellow": [
+        {
+          "t": 9.2,
+          "said": "Allied with Mirror",
+          "did": "grabbed Mirror"
+        },
+        {
+          "t": 9.6,
+          "said": "Made peace overtures to Mirror",
+          "did": "threw Mirror → out of the ring"
+        }
+      ]
+    },
+    {
+      "match": 7,
+      "place": 3,
+      "points": 3.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 8,
+      "place": 3,
+      "points": 6.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    }
+  ],
+  "human": {
+    "matches": 0,
+    "note": "No human matches recorded yet."
+  },
+  "rivals": [
+    {
+      "name": "Bumpy",
+      "version": 2,
+      "points": 106.2,
+      "consistency": 100,
+      "changes": "Learns which finisher pays (explore/exploit over grab-throw vs. rope shove) and backs off when two foes close in."
+    },
+    {
+      "name": "Shelly",
+      "version": 2,
+      "points": 59.2,
+      "consistency": 100,
+      "changes": "Bodyguard mode: break up grapples on allies by shoving the grappler, and offer alliances to good partners."
+    },
+    {
+      "name": "Rex",
+      "version": 1,
+      "points": 31.5,
+      "consistency": 100,
+      "changes": "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
+    },
+    {
+      "name": "Hattie",
+      "version": 2,
+      "points": 27.6,
+      "consistency": 100,
+      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so Orangey stops fooling me."
+    },
+    {
+      "name": "Mirror",
+      "version": 2,
+      "points": 8.1,
+      "consistency": 100,
+      "changes": "Stop fighting heavyweights alone: retreat to an ally and only strike back together or at the ropes."
+    }
+  ]
+}

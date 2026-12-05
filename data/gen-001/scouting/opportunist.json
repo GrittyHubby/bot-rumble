@@ -1,0 +1,285 @@
+{
+  "bot": "opportunist",
+  "name": "Orangey",
+  "version": 1,
+  "generation": 1,
+  "matches": 8,
+  "result": {
+    "rank": 3,
+    "of": 6,
+    "points": 51.1,
+    "avgPlace": 3,
+    "wins": 0,
+    "avgSurvivalSec": 56.7
+  },
+  "pointsBySource": {
+    "eliminations": 3,
+    "hypePops": 21,
+    "placement": 9,
+    "survival": 18.1
+  },
+  "techniques": {
+    "shove": {
+      "used": 5,
+      "perMatch": 0.6,
+      "eliminations": 0
+    },
+    "grab": {
+      "used": 4,
+      "perMatch": 0.5
+    },
+    "throw": {
+      "used": 1,
+      "perMatch": 0.1,
+      "eliminations": 1
+    },
+    "taunt": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "holdRope": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "offer": {
+      "used": 68,
+      "perMatch": 8.5
+    },
+    "doubleteam": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "betrayal": {
+      "used": 4,
+      "perMatch": 0.5
+    }
+  },
+  "alliances": {
+    "offeredTo": {
+      "Bumpy": 15,
+      "Hattie": 53
+    },
+    "formedWith": {
+      "Hattie": 8,
+      "Mirror": 2
+    },
+    "honored": 6,
+    "brokenByMe": 4,
+    "brokenByThem": 0
+  },
+  "betrayedBy": {},
+  "betrayed": {
+    "Hattie": 3,
+    "Mirror": 1
+  },
+  "howIWasEliminated": {
+    "thrown": 1,
+    "pushed": 0,
+    "survived": 7,
+    "dq": 0
+  },
+  "eliminatedBy": {
+    "Bumpy": 1
+  },
+  "opponents": {
+    "Rex": {
+      "myAttacks": 1,
+      "theirAttacks": 4,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "Hattie": {
+      "myAttacks": 4,
+      "theirAttacks": 0,
+      "iEliminated": 1,
+      "eliminatedMe": 0
+    },
+    "Bumpy": {
+      "myAttacks": 4,
+      "theirAttacks": 50,
+      "iEliminated": 0,
+      "eliminatedMe": 1
+    },
+    "Shelly": {
+      "myAttacks": 0,
+      "theirAttacks": 1,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "Mirror": {
+      "myAttacks": 1,
+      "theirAttacks": 3,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    }
+  },
+  "saysVsDoes": {
+    "consistency": 13,
+    "yellowMoments": 5,
+    "minorMismatches": 5
+  },
+  "hypeContributed": 8.4,
+  "slowStrikes": 0,
+  "perMatch": [
+    {
+      "match": 1,
+      "place": 2,
+      "points": 11.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [
+        "Hattie (throw)"
+      ],
+      "consistency": 0,
+      "yellow": [
+        {
+          "t": 39.8,
+          "said": "Allied with Hattie",
+          "did": "grabbed Hattie"
+        },
+        {
+          "t": 40.1,
+          "said": "Trust in Hattie: 60%",
+          "did": "threw Hattie → out of the ring"
+        }
+      ]
+    },
+    {
+      "match": 2,
+      "place": 3,
+      "points": 9.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 0,
+      "yellow": [
+        {
+          "t": 15.9,
+          "said": "Allied with Hattie",
+          "did": "grabbed Hattie"
+        }
+      ]
+    },
+    {
+      "match": 3,
+      "place": 3,
+      "points": 9.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 0,
+      "yellow": [
+        {
+          "t": 25.4,
+          "said": "Allied with Mirror",
+          "did": "grabbed Mirror"
+        }
+      ]
+    },
+    {
+      "match": 4,
+      "place": 4,
+      "points": 1.33,
+      "survivedSec": 33.4,
+      "eliminatedBy": "Bumpy",
+      "how": "thrown",
+      "eliminations": [],
+      "consistency": 0,
+      "yellow": [
+        {
+          "t": 30.9,
+          "said": "Allied with Hattie",
+          "did": "grabbed Hattie"
+        }
+      ]
+    },
+    {
+      "match": 5,
+      "place": 3,
+      "points": 9.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 6,
+      "place": 3,
+      "points": 3.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 0,
+      "yellow": []
+    },
+    {
+      "match": 7,
+      "place": 3,
+      "points": 3.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 0,
+      "yellow": []
+    },
+    {
+      "match": 8,
+      "place": 3,
+      "points": 3.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 0,
+      "yellow": []
+    }
+  ],
+  "human": {
+    "matches": 0,
+    "note": "No human matches recorded yet."
+  },
+  "rivals": [
+    {
+      "name": "Bumpy",
+      "version": 1,
+      "points": 109,
+      "consistency": 100,
+      "changes": "First version: charge the nearest opponent, grab them and throw toward the closest rope."
+    },
+    {
+      "name": "Shelly",
+      "version": 1,
+      "points": 57.9,
+      "consistency": 100,
+      "changes": "First version: hold the center, block when crowded, shove anyone who wanders near the ropes."
+    },
+    {
+      "name": "Rex",
+      "version": 1,
+      "points": 40,
+      "consistency": 100,
+      "changes": "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
+    },
+    {
+      "name": "Hattie",
+      "version": 1,
+      "points": 36.5,
+      "consistency": 99,
+      "changes": "First version: build crowd hype, offer alliances to everyone, hold the ropes for allies."
+    },
+    {
+      "name": "Mirror",
+      "version": 1,
+      "points": 19,
+      "consistency": 99,
+      "changes": "First version: cooperate first, retaliate against whoever hit me last, forgive slowly."
+    }
+  ]
+}

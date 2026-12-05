@@ -1,0 +1,49 @@
+{
+ "matchesPerGen": 8,
+ "generations": [
+  {
+   "gen": 1,
+   "versions": {
+    "brawler": 1,
+    "turtle": 1,
+    "opportunist": 1,
+    "peacemaker": 1,
+    "titfortat": 1,
+    "chaos": 1
+   }
+  },
+  {
+   "gen": 2,
+   "versions": {
+    "brawler": 2,
+    "turtle": 1,
+    "opportunist": 1,
+    "peacemaker": 2,
+    "titfortat": 2,
+    "chaos": 1
+   }
+  },
+  {
+   "gen": 3,
+   "versions": {
+    "brawler": 2,
+    "turtle": 2,
+    "opportunist": 2,
+    "peacemaker": 2,
+    "titfortat": 2,
+    "chaos": 1
+   }
+  },
+  {
+   "gen": 4,
+   "versions": {
+    "brawler": 3,
+    "turtle": 2,
+    "opportunist": 2,
+    "peacemaker": 2,
+    "titfortat": 3,
+    "chaos": 2
+   }
+  }
+ ]
+}
