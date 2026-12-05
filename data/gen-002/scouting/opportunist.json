@@ -1,21 +1,21 @@
 {
   "bot": "opportunist",
-  "name": "Orangey",
+  "name": "The Snake",
   "version": 1,
   "generation": 2,
   "matches": 8,
   "result": {
     "rank": 3,
     "of": 6,
-    "points": 62.2,
-    "avgPlace": 2.88,
+    "points": 43.2,
+    "avgPlace": 2.38,
     "wins": 0,
     "avgSurvivalSec": 60
   },
   "pointsBySource": {
     "eliminations": 0,
-    "hypePops": 33,
-    "placement": 10,
+    "hypePops": 6,
+    "placement": 18,
     "survival": 19.2
   },
   "techniques": {
@@ -42,8 +42,8 @@
       "perMatch": 0
     },
     "offer": {
-      "used": 469,
-      "perMatch": 58.6
+      "used": 359,
+      "perMatch": 44.9
     },
     "doubleteam": {
       "used": 0,
@@ -56,18 +56,20 @@
   },
   "alliances": {
     "offeredTo": {
-      "Hattie": 469
+      "Big Slam": 11,
+      "The Cheer": 348
     },
     "formedWith": {
-      "Hattie": 1
+      "Payback": 2,
+      "The Cheer": 1
     },
-    "honored": 0,
+    "honored": 2,
     "brokenByMe": 1,
     "brokenByThem": 0
   },
   "betrayedBy": {},
   "betrayed": {
-    "Hattie": 1
+    "The Cheer": 1
   },
   "howIWasEliminated": {
     "thrown": 0,
@@ -77,31 +79,31 @@
   },
   "eliminatedBy": {},
   "opponents": {
-    "Hattie": {
+    "Big Slam": {
+      "myAttacks": 0,
+      "theirAttacks": 22,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "The Anchor": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "The Cheer": {
       "myAttacks": 1,
       "theirAttacks": 0,
       "iEliminated": 0,
       "eliminatedMe": 0
     },
-    "Bumpy": {
-      "myAttacks": 0,
-      "theirAttacks": 17,
-      "iEliminated": 0,
-      "eliminatedMe": 0
-    },
-    "Shelly": {
-      "myAttacks": 0,
-      "theirAttacks": 7,
-      "iEliminated": 0,
-      "eliminatedMe": 0
-    },
-    "Mirror": {
+    "Payback": {
       "myAttacks": 0,
       "theirAttacks": 0,
       "iEliminated": 0,
       "eliminatedMe": 0
     },
-    "Rex": {
+    "Wild Card": {
       "myAttacks": 0,
       "theirAttacks": 0,
       "iEliminated": 0,
@@ -113,7 +115,7 @@
     "yellowMoments": 1,
     "minorMismatches": 0
   },
-  "hypeContributed": 0,
+  "hypeContributed": 1.4,
   "slowStrikes": 0,
   "perMatch": [
     {
@@ -124,30 +126,30 @@
       "eliminatedBy": null,
       "how": "survived",
       "eliminations": [],
-      "consistency": 0,
-      "yellow": [
-        {
-          "t": 9.7,
-          "said": "Allied with Hattie",
-          "did": "grabbed Hattie"
-        }
-      ]
-    },
-    {
-      "match": 2,
-      "place": 3,
-      "points": 9.4,
-      "survivedSec": 60,
-      "eliminatedBy": null,
-      "how": "survived",
-      "eliminations": [],
       "consistency": 100,
       "yellow": []
     },
     {
+      "match": 2,
+      "place": 2,
+      "points": 5.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 0,
+      "yellow": [
+        {
+          "t": 38.1,
+          "said": "Allied with The Cheer",
+          "did": "grabbed The Cheer"
+        }
+      ]
+    },
+    {
       "match": 3,
       "place": 3,
-      "points": 9.4,
+      "points": 6.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -157,8 +159,8 @@
     },
     {
       "match": 4,
-      "place": 3,
-      "points": 6.4,
+      "place": 2,
+      "points": 5.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -169,7 +171,7 @@
     {
       "match": 5,
       "place": 3,
-      "points": 9.4,
+      "points": 3.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -179,8 +181,8 @@
     },
     {
       "match": 6,
-      "place": 3,
-      "points": 6.4,
+      "place": 2,
+      "points": 8.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -190,8 +192,8 @@
     },
     {
       "match": 7,
-      "place": 3,
-      "points": 6.4,
+      "place": 2,
+      "points": 5.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -202,7 +204,7 @@
     {
       "match": 8,
       "place": 3,
-      "points": 9.4,
+      "points": 3.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -217,37 +219,37 @@
   },
   "rivals": [
     {
-      "name": "Bumpy",
-      "version": 2,
-      "points": 91.9,
-      "consistency": 100,
-      "changes": "Learns which finisher pays (explore/exploit over grab-throw vs. rope shove) and backs off when two foes close in."
-    },
-    {
-      "name": "Shelly",
+      "name": "The Anchor",
       "version": 1,
-      "points": 73.1,
+      "points": 59.2,
       "consistency": 100,
       "changes": "First version: hold the center, block when crowded, shove anyone who wanders near the ropes."
     },
     {
-      "name": "Hattie",
+      "name": "Big Slam",
       "version": 2,
-      "points": 53.2,
+      "points": 55.2,
       "consistency": 100,
-      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so Orangey stops fooling me."
+      "changes": "Learns which finisher pays (explore/exploit over grab-throw vs. rope shove) and backs off when two foes close in."
     },
     {
-      "name": "Mirror",
+      "name": "The Cheer",
       "version": 2,
-      "points": 49.9,
+      "points": 30.2,
+      "consistency": 100,
+      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so The Snake stops fooling me."
+    },
+    {
+      "name": "Payback",
+      "version": 2,
+      "points": 20.8,
       "consistency": 100,
       "changes": "Stop fighting heavyweights alone: retreat to an ally and only strike back together or at the ropes."
     },
     {
-      "name": "Rex",
+      "name": "Wild Card",
       "version": 1,
-      "points": 46.9,
+      "points": 20.4,
       "consistency": 100,
       "changes": "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
     }

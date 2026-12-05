@@ -17,6 +17,7 @@ const src = fs.readFileSync(file, 'utf8');
 const problems = [], warnings = [];
 const h = parseHeader(src);
 for (const k of ['bot', 'name', 'version', 'color', 'build', 'author', 'changes']) if (!h[k]) problems.push(`header is missing @${k}`);
+  if (!h.model) warnings.push('header has no @model (shown on the AI badge in the viewer)');
 if (h.build && !['heavy', 'balanced', 'light'].includes(h.build)) problems.push('@build must be heavy, balanced or light');
 if (h.color && !/^#[0-9a-fA-F]{6}$/.test(h.color)) problems.push('@color must look like #12abef');
 const m = path.basename(file).match(/^v(\d+)\.js$/);

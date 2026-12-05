@@ -1,41 +1,41 @@
 {
   "bot": "chaos",
-  "name": "Rex",
+  "name": "Wild Card",
   "version": 1,
   "generation": 1,
   "matches": 8,
   "result": {
-    "rank": 4,
+    "rank": 5,
     "of": 6,
-    "points": 40,
-    "avgPlace": 4.38,
-    "wins": 0,
-    "avgSurvivalSec": 50
+    "points": 27.3,
+    "avgPlace": 4.75,
+    "wins": 1,
+    "avgSurvivalSec": 41.6
   },
   "pointsBySource": {
-    "eliminations": 0,
-    "hypePops": 21,
-    "placement": 3,
-    "survival": 16
+    "eliminations": 3,
+    "hypePops": 6,
+    "placement": 5,
+    "survival": 13.3
   },
   "techniques": {
     "shove": {
-      "used": 21,
-      "perMatch": 2.6,
-      "eliminations": 0
+      "used": 20,
+      "perMatch": 2.5,
+      "eliminations": 1
     },
     "grab": {
-      "used": 24,
-      "perMatch": 3
+      "used": 11,
+      "perMatch": 1.4
     },
     "throw": {
-      "used": 3,
-      "perMatch": 0.4,
+      "used": 0,
+      "perMatch": 0,
       "eliminations": 0
     },
     "taunt": {
-      "used": 88,
-      "perMatch": 11
+      "used": 33,
+      "perMatch": 4.1
     },
     "holdRope": {
       "used": 0,
@@ -46,8 +46,8 @@
       "perMatch": 0
     },
     "doubleteam": {
-      "used": 0,
-      "perMatch": 0
+      "used": 1,
+      "perMatch": 0.1
     },
     "betrayal": {
       "used": 0,
@@ -57,7 +57,7 @@
   "alliances": {
     "offeredTo": {},
     "formedWith": {
-      "Hattie": 1
+      "Payback": 1
     },
     "honored": 1,
     "brokenByMe": 0,
@@ -67,43 +67,43 @@
   "betrayed": {},
   "howIWasEliminated": {
     "thrown": 2,
-    "pushed": 1,
-    "survived": 5,
+    "pushed": 2,
+    "survived": 4,
     "dq": 0
   },
   "eliminatedBy": {
-    "Bumpy": 3
+    "Big Slam": 4
   },
   "opponents": {
-    "Shelly": {
-      "myAttacks": 36,
-      "theirAttacks": 5,
+    "The Anchor": {
+      "myAttacks": 20,
+      "theirAttacks": 0,
       "iEliminated": 0,
       "eliminatedMe": 0
     },
-    "Mirror": {
+    "Big Slam": {
+      "myAttacks": 9,
+      "theirAttacks": 116,
+      "iEliminated": 1,
+      "eliminatedMe": 4
+    },
+    "The Snake": {
+      "myAttacks": 1,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "The Cheer": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "Payback": {
       "myAttacks": 1,
       "theirAttacks": 2,
       "iEliminated": 0,
       "eliminatedMe": 0
-    },
-    "Hattie": {
-      "myAttacks": 4,
-      "theirAttacks": 5,
-      "iEliminated": 0,
-      "eliminatedMe": 0
-    },
-    "Orangey": {
-      "myAttacks": 4,
-      "theirAttacks": 1,
-      "iEliminated": 0,
-      "eliminatedMe": 0
-    },
-    "Bumpy": {
-      "myAttacks": 3,
-      "theirAttacks": 11,
-      "iEliminated": 0,
-      "eliminatedMe": 3
     }
   },
   "saysVsDoes": {
@@ -111,15 +111,15 @@
     "yellowMoments": 0,
     "minorMismatches": 0
   },
-  "hypeContributed": 182.4,
+  "hypeContributed": 93.6,
   "slowStrikes": 0,
   "perMatch": [
     {
       "match": 1,
-      "place": 4,
-      "points": 4.67,
-      "survivedSec": 41.8,
-      "eliminatedBy": "Bumpy",
+      "place": 6,
+      "points": 0.67,
+      "survivedSec": 16.8,
+      "eliminatedBy": "Big Slam",
       "how": "thrown",
       "eliminations": [],
       "consistency": 100,
@@ -139,7 +139,7 @@
     {
       "match": 3,
       "place": 5,
-      "points": 8.4,
+      "points": 2.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -149,10 +149,10 @@
     },
     {
       "match": 4,
-      "place": 2,
-      "points": 4.51,
-      "survivedSec": 37.7,
-      "eliminatedBy": "Bumpy",
+      "place": 6,
+      "points": 1.12,
+      "survivedSec": 28.1,
+      "eliminatedBy": "Big Slam",
       "how": "pushed",
       "eliminations": [],
       "consistency": 100,
@@ -160,18 +160,18 @@
     },
     {
       "match": 5,
-      "place": 4,
-      "points": 8.4,
-      "survivedSec": 60,
-      "eliminatedBy": null,
-      "how": "survived",
+      "place": 6,
+      "points": 1.33,
+      "survivedSec": 33.2,
+      "eliminatedBy": "Big Slam",
+      "how": "pushed",
       "eliminations": [],
       "consistency": 100,
       "yellow": []
     },
     {
       "match": 6,
-      "place": 5,
+      "place": 4,
       "points": 2.4,
       "survivedSec": 60,
       "eliminatedBy": null,
@@ -182,21 +182,23 @@
     },
     {
       "match": 7,
-      "place": 5,
-      "points": 2.4,
+      "place": 1,
+      "points": 10.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
-      "eliminations": [],
+      "eliminations": [
+        "Big Slam (shove)"
+      ],
       "consistency": 100,
       "yellow": []
     },
     {
       "match": 8,
       "place": 5,
-      "points": 0.81,
-      "survivedSec": 20.3,
-      "eliminatedBy": "Bumpy",
+      "points": 0.57,
+      "survivedSec": 14.4,
+      "eliminatedBy": "Big Slam",
       "how": "thrown",
       "eliminations": [],
       "consistency": 100,
@@ -209,37 +211,37 @@
   },
   "rivals": [
     {
-      "name": "Bumpy",
+      "name": "Big Slam",
       "version": 1,
-      "points": 109,
+      "points": 83,
       "consistency": 100,
       "changes": "First version: charge the nearest opponent, grab them and throw toward the closest rope."
     },
     {
-      "name": "Shelly",
+      "name": "The Anchor",
       "version": 1,
-      "points": 57.9,
+      "points": 54.2,
       "consistency": 100,
       "changes": "First version: hold the center, block when crowded, shove anyone who wanders near the ropes."
     },
     {
-      "name": "Orangey",
+      "name": "The Snake",
       "version": 1,
-      "points": 51.1,
-      "consistency": 13,
+      "points": 38.2,
+      "consistency": 100,
       "changes": "First version: befriend the strongest wrestler, tell everyone it is peaceful, then betray the ally at the ropes."
     },
     {
-      "name": "Hattie",
+      "name": "The Cheer",
       "version": 1,
-      "points": 36.5,
-      "consistency": 99,
+      "points": 29.2,
+      "consistency": 85,
       "changes": "First version: build crowd hype, offer alliances to everyone, hold the ropes for allies."
     },
     {
-      "name": "Mirror",
+      "name": "Payback",
       "version": 1,
-      "points": 19,
+      "points": 11,
       "consistency": 99,
       "changes": "First version: cooperate first, retaliate against whoever hit me last, forgive slowly."
     }

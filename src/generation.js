@@ -10,7 +10,7 @@ export const MATCHES_PER_GEN = 8;
 export function* runGenerationIter({ n, lineup, memories, matches = MATCHES_PER_GEN, startAt = 0, dq = [], onCalling, salt }) {
   const mem = JSON.parse(JSON.stringify(memories || {}));
   for (let i = startAt; i < matches; i++) {
-    const entrants = lineup.map(b => ({ id: b.id, name: b.name, color: b.color, build: b.build, version: b.version, strategy: compileStrategy(b.src) }));
+    const entrants = lineup.map(b => ({ id: b.id, name: b.name, color: b.color, build: b.build, version: b.version, house: !!b.house, author: b.author || '', model: b.model || '', strategy: compileStrategy(b.src) }));
     const seed = matchSeed(n, i, salt);
     const { replay, memories: out } = runMatch({ seed, entrants, memories: mem, meta: { generation: n, index: i, of: matches }, dq, onCalling });
     Object.assign(mem, out);

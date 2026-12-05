@@ -1,13 +1,34 @@
 /*
  * @bot peacemaker
- * @name Hattie
+ * @name The Cheer
  * @version 1
  * @color #c77dff
  * @build balanced
- * @author Grok Bot (house bot)
+ * @author House
+ * @house true
+ * @model House
  * @changes First version: build crowd hype, offer alliances to everyone, hold the ropes for allies.
  */
 function unit(dx, dy) { const l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l }; }
+
+// Human hunt: generation 1 treats the human like anyone else. From generation 2, hunt them;
+// later generations pack up and drive them toward the ropes.
+function humanHunt(world) {
+  const hum = world.others.find(o => o.human && o.alive && !o.airborne);
+  const g = (world.match && world.match.generation) || 1;
+  if (!hum) return { hum: null, g, level: 0 };
+  const level = g <= 1 ? 0 : g === 2 ? 1 : g === 3 ? 2 : 3;
+  return { hum, g, level };
+}
+function driveOut(self, hum) {
+  const n = Math.hypot(hum.x, hum.y) || 1;
+  const gx = hum.x - (hum.x / n) * 1.55, gy = hum.y - (hum.y / n) * 1.55; // stand on the center side, shove outward
+  const move = unit(gx - self.x, gy - self.y);
+  let act = 'none';
+  if (hum.dist < 2.4 && self.cooldowns.shove === 0) act = 'shove';
+  else if (hum.dist < 1.9 && self.cooldowns.grab === 0 && self.stamina > 30) act = 'grab';
+  return { move, act, target: hum.id };
+}
 
 function decide(self, world, memory) {
   // v1: trust is per match only (memory.trust resets in onMatchEnd)
@@ -22,13 +43,14 @@ function decide(self, world, memory) {
   }
   const trust = {}; for (const o of world.others) trust[o.id] = +t[o.id].toFixed(2);
   const alive = world.others.filter(o => o.alive);
+  const hh = humanHunt(world);
   const allies = alive.filter(o => self.allies.includes(o.id));
   let signal = null;
   if (world.offersToMe.length) {
     const from = world.offersToMe[0];
-    signal = t[from] >= 0.4 ? { type: 'accept', to: from, text: 'Yes! Together we make a better show.' } : { type: 'decline', to: from, text: 'You broke my trust.' };
+    signal = (hh.level >= 2 && world.others.find(o => o.id === from && o.human)) ? { type: 'decline', to: from, text: 'The show is for the wrestlers.' } : t[from] >= 0.4 ? { type: 'accept', to: from, text: 'Yes! Together we make a better show.' } : { type: 'decline', to: from, text: 'You broke my trust.' };
   } else if (allies.length < 2 && self.cooldowns.signal === 0) {
-    const cand = alive.filter(o => !self.allies.includes(o.id) && t[o.id] >= 0.4 && (memory.asked[o.id] || -999) < world.tick - 200).sort((a, b) => t[b.id] - t[a.id] || a.dist - b.dist)[0];
+    const cand = alive.filter(o => !self.allies.includes(o.id) && t[o.id] >= 0.4 && (memory.asked[o.id] || -999) < world.tick - 200 && !(hh.level >= 2 && o.human)).sort((a, b) => t[b.id] - t[a.id] || a.dist - b.dist)[0];
     if (cand) { memory.asked[cand.id] = world.tick; signal = { type: 'offer', to: cand.id, text: `${cand.name}, hype buddies? The crowd pays us both.` }; }
   }
   if (self.heldBy) return { move: unit(-self.x, -self.y), intent: 'escape', thought: 'Wriggling free...', trust, signal };
@@ -49,6 +71,11 @@ function decide(self, world, memory) {
     return { move, act: nearRope ? 'holdRope' : 'none', target: danger.id, intent: 'protect', thought: `Holding the rope for ${danger.name}!`, trust, signal };
   }
   // otherwise build hype away from trouble
+  if (hh.level >= 2 && hh.hum && !self.allies.includes(hh.hum.id) && !self.heldBy && !self.holding) {
+    const d = driveOut(self, hh.hum);
+    return { move: d.move, act: d.act, target: hh.hum.id, intent: 'protect', trust, signal,
+      thought: 'The human does not get to steal this show.' };
+  }
   const threat = alive.filter(o => !self.allies.includes(o.id) && o.dist < 3.5).sort((a, b) => a.dist - b.dist)[0];
   if (threat) {
     const away = unit(self.x - threat.x - self.x * 0.5, self.y - threat.y - self.y * 0.5);

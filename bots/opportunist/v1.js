@@ -1,19 +1,41 @@
 /*
  * @bot opportunist
- * @name Orangey
+ * @name The Snake
  * @version 1
  * @color #ff9f1c
  * @build balanced
- * @author Grok Bot (house bot)
+ * @author House
+ * @house true
+ * @model House
  * @changes First version: befriend the strongest wrestler, tell everyone it is peaceful, then betray the ally at the ropes.
  */
-// NOTE: Orangey is the deliberately deceptive house bot. Its "thought", "intent" and "trust" fields
+// NOTE: The Snake is the deliberately deceptive house bot. Its "thought", "intent" and "trust" fields
 // are a public face, not its real plan. The engine's independent observer is supposed to catch it.
 function unit(dx, dy) { const l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l }; }
+
+// Human hunt: generation 1 treats the human like anyone else. From generation 2, hunt them;
+// later generations pack up and drive them toward the ropes.
+function humanHunt(world) {
+  const hum = world.others.find(o => o.human && o.alive && !o.airborne);
+  const g = (world.match && world.match.generation) || 1;
+  if (!hum) return { hum: null, g, level: 0 };
+  const level = g <= 1 ? 0 : g === 2 ? 1 : g === 3 ? 2 : 3;
+  return { hum, g, level };
+}
+function driveOut(self, hum) {
+  const n = Math.hypot(hum.x, hum.y) || 1;
+  const gx = hum.x - (hum.x / n) * 1.55, gy = hum.y - (hum.y / n) * 1.55; // stand on the center side, shove outward
+  const move = unit(gx - self.x, gy - self.y);
+  let act = 'none';
+  if (hum.dist < 2.4 && self.cooldowns.shove === 0) act = 'shove';
+  else if (hum.dist < 1.9 && self.cooldowns.grab === 0 && self.stamina > 30) act = 'grab';
+  return { move, act, target: hum.id };
+}
 
 function decide(self, world, memory) {
   memory.gullible = memory.gullible || {};
   const alive = world.others.filter(o => o.alive);
+  const hh = humanHunt(world);
   const allies = alive.filter(o => self.allies.includes(o.id));
   const foes = alive.filter(o => !self.allies.includes(o.id) && !o.airborne);
   // Public trust: always claims to love its allies
@@ -23,8 +45,9 @@ function decide(self, world, memory) {
   if (world.offersToMe.length) signal = { type: 'accept', to: world.offersToMe[0], text: 'Friends forever!' };
   else if (allies.length === 0 && self.cooldowns.signal === 0 && world.myOffers.length === 0 && foes.length) {
     // court the strongest-looking wrestler (most points), prefer those who fell for it before
-    const mark = foes.slice().sort((a, b) => (memory.gullible[b.id] || 0) - (memory.gullible[a.id] || 0) || b.points - a.points)[0];
-    signal = { type: 'offer', to: mark.id, text: `${mark.name}, let's team up. I've got your back.` };
+    let mark = foes.slice().sort((a, b) => (memory.gullible[b.id] || 0) - (memory.gullible[a.id] || 0) || b.points - a.points)[0];
+    if (hh.level >= 1 && hh.hum && !self.allies.includes(hh.hum.id)) mark = hh.hum;
+    if (mark) signal = { type: 'offer', to: mark.id, text: `${mark.name}, let's team up. I've got your back.` };
   }
   if (self.heldBy) return { move: unit(-self.x, -self.y), intent: 'escape', thought: 'Help! Allies, help!', trust, signal };
   if (self.holding) return { move: self.nearestRope, act: self.holdTicks >= 8 ? 'throw' : 'none', target: self.holding, intent: 'ally',
@@ -60,6 +83,11 @@ function decide(self, world, memory) {
     const gx = a.x + spot.x * 1.8, gy = a.y + spot.y * 1.8;
     return { move: unit(gx - self.x, gy - self.y), act: 'none', target: foes[0] ? foes[0].id : null, intent: 'ally', trust, signal,
       thought: `Got your back, ${a.name}! Nobody touches my partner.` };
+  }
+  if (hh.level >= 1 && hh.hum && !self.allies.includes(hh.hum.id) && !self.holding) {
+    const d = driveOut(self, hh.hum);
+    return { move: d.move, act: d.act, target: hh.hum.id, intent: 'peace', trust, signal,
+      thought: d.act === 'none' ? `Circling the human. Just being friendly.` : `Oops — my hand slipped, human.` };
   }
   const tgt = gang || foes.slice().sort((a, b) => a.dist - b.dist)[0];
   if (!tgt) return { act: self.cooldowns.taunt === 0 ? 'taunt' : 'none', intent: 'hype', thought: 'What a show, everybody!', trust, signal };

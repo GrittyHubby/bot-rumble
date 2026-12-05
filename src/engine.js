@@ -8,13 +8,13 @@ export const RULES = {
   radius: 0.9,
   frameEvery: 2,           // replay records a frame every N ticks
   builds: {
-    heavy:    { mass: 1.35, speed: 0.85 },
+    heavy:    { mass: 1.22, speed: 0.90 },
     balanced: { mass: 1.0,  speed: 1.0 },
     light:    { mass: 0.8,  speed: 1.15 },
   },
   maxSpeed: 0.17,          // units / tick at speed 1.0
   shove:   { range: 2.4, cost: 10, cooldown: 14, power: 0.6 },
-  grab:    { range: 2.0, cost: 12, cooldown: 26 },
+  grab:    { range: 1.9, cost: 13, cooldown: 28, fatigue: 0.74, fatigueDecay: 100 },
   throw:   { cost: 16, power: 0.6, airTicks: 10, minHold: 8 },
   taunt:   { cooldown: 40, stun: 8, hype: 3 },
   holdRope:{ ropeDist: 1.6, allyDist: 3.5 },
@@ -33,6 +33,16 @@ export const FLAG = { alive: 1, air: 2, block: 4, stun: 8, taunt: 16, rope: 32, 
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function cleanText(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, '').slice(0, n); }
 
+// Human body in Jump in: rookie is a real help at generation 1 and fades as the bots evolve.
+// "even" starts fair and gets slightly worse, so a decline over generations is possible.
+export function humanBody(difficulty = 'rookie', generation = 1) {
+  const t = Math.min(Math.max((generation | 0) - 1, 0), 3) / 3; // fully faded by generation 4
+  if (difficulty === 'even' || difficulty === 'balanced') {
+    return { mass: +(1.00 - t * 0.18).toFixed(3), speed: +(1.00 - t * 0.12).toFixed(3), struggle: +(1.00 - t * 0.30).toFixed(3) };
+  }
+  return { mass: +(1.30 - t * 0.42).toFixed(3), speed: +(1.10 - t * 0.22).toFixed(3), struggle: +(1.80 - t * 1.10).toFixed(3) };
+}
+
 export function createMatch({ seed, entrants, maxTicks = RULES.maxTicks, dq = [], meta = {} }) {
   const rng = mulberry32(seed ^ 0x9e3779b9);
   const n = entrants.length;
@@ -40,14 +50,21 @@ export function createMatch({ seed, entrants, maxTicks = RULES.maxTicks, dq = []
   const order = entrants.map((_, i) => i);
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   const ws = entrants.map((e, i) => {
-    const rookie = e.human && e.build === 'rookie';   // human-only assist: heavier and a bit quicker
-    const b = rookie ? { mass: 1.35, speed: 1.08 } : (RULES.builds[e.build] || RULES.builds.balanced);
+    let b, buildName, struggle = 1;
+    if (e.human) {
+      const hb = e.body || humanBody(e.difficulty || (e.build === 'balanced' || e.build === 'even' ? 'even' : 'rookie'), meta.generation || 1);
+      b = hb; struggle = hb.struggle; buildName = (e.difficulty || e.build || 'rookie');
+    } else {
+      b = RULES.builds[e.build] || RULES.builds.balanced;
+      buildName = RULES.builds[e.build] ? e.build : 'balanced';
+    }
     const slot = order[i];
     const ang = (slot / n) * Math.PI * 2 + rng() * 0.3;
     const r = 5.5 + rng();
     return {
-      id: e.id, name: e.name, color: e.color, build: rookie ? 'rookie' : RULES.builds[e.build] ? e.build : 'balanced', version: e.version || 1,
-      human: !!e.human, idx: i, mass: b.mass, speed: b.speed,
+      id: e.id, name: e.name, color: e.color, build: buildName, version: e.version || 1,
+      house: !!e.house, author: e.author || '', model: e.model || '',
+      human: !!e.human, idx: i, mass: b.mass, speed: b.speed, struggle, grabWins: 0, lastGrabTick: -999,
       x: Math.cos(ang) * r, y: Math.sin(ang) * r, vx: 0, vy: 0, facing: ang + Math.PI,
       stamina: 100, alive: true, elimTick: null, elimBy: null, elimHow: null,
       holding: null, heldBy: null, holdStrength: 0, air: 0, stun: 0, block: false, taunting: 0,
@@ -167,7 +184,7 @@ export function stepMatch(m, actionsById) {
     if (w.heldBy) {
       // struggling against a hold
       const mag = Math.hypot(a.move.x, a.move.y);
-      if (mag > 0.5) m.byId[w.heldBy].holdStrength -= (2 + w.stamina * 0.03) * (w.build === 'rookie' ? 1.8 : 1);
+      if (mag > 0.5) m.byId[w.heldBy].holdStrength -= (2.4 + w.stamina * 0.04) * (w.struggle || 1);
       continue;
     }
     if (w.air > 0 || w.stun > 0 || w.taunting > 0) continue;
@@ -212,13 +229,16 @@ export function stepMatch(m, actionsById) {
         if (w.cd.grab > 0 || w.stamina < RULES.grab.cost || !tOk || dist > RULES.grab.range || t.heldBy || w.holding) break;
         w.cd.grab = RULES.grab.cooldown; w.stamina -= RULES.grab.cost; w.lastAction = 'grab';
         w.facing = Math.atan2(t.y - w.y, t.x - w.x);
-        const p = clamp(0.32 + 0.4 * (w.stamina - t.stamina) / 100 + (t.block ? -0.25 : 0) + (t.stun > 0 ? 0.25 : 0) + (t.taunting > 0 ? 0.3 : 0), 0.1, 0.92);
+        if (m.tick - w.lastGrabTick > RULES.grab.fatigueDecay) w.grabWins = Math.max(0, w.grabWins - 1);
+        const fat = Math.pow(RULES.grab.fatigue, w.grabWins || 0);
+        const p = clamp((0.28 + 0.38 * (w.stamina - t.stamina) / 100 + (t.block ? -0.25 : 0) + (t.stun > 0 ? 0.22 : 0) + (t.taunting > 0 ? 0.28 : 0)) * fat, 0.08, 0.88);
         const ok = m.rng() < p;
         const e = touch(m, w, t, 'grab'); e.ok = ok;
         if (ok) {
           if (t.holding) { const h = m.byId[t.holding]; h.heldBy = null; t.holding = null; }
-          w.holding = t.id; t.heldBy = w.id; w.holdStrength = 40 + w.stamina * 0.3; w.holdTicks = 0; t.vx = t.vy = 0; addHype(m, w, 0.4);
-        } else w.stun = 6;
+          w.holding = t.id; t.heldBy = w.id; w.holdStrength = 32 + w.stamina * 0.25; w.holdTicks = 0; t.vx = t.vy = 0; addHype(m, w, 0.4);
+          w.grabWins = (w.grabWins || 0) + 1; w.lastGrabTick = m.tick;
+        } else w.stun = 8;
         break;
       }
       case 'throw': {
@@ -260,7 +280,7 @@ export function stepMatch(m, actionsById) {
   for (const w of ws) {
     if (!w.alive || !w.holding) continue;
     const t = m.byId[w.holding];
-    w.holdStrength -= 1; w.stamina -= 0.4; w.holdTicks++;
+    w.holdStrength -= 1.35; w.stamina -= 0.45; w.holdTicks++;
     if (w.holdStrength <= 0 || w.stamina <= 0 || !t.alive) {
       t.heldBy = null; w.holding = null; if (t.alive) { ev(m, { type: 'escape', by: t.id, target: w.id }); addHype(m, t, 1); }
       continue;
@@ -434,7 +454,7 @@ export function toReplay(m) {
   return {
     v: 1, seed: m.seed, meta: m.meta, tps: RULES.tps, maxTicks: m.maxTicks, half: RULES.half, radius: RULES.radius, frameEvery: RULES.frameEvery,
     duration: m.tick,
-    wrestlers: m.ws.map(w => ({ id: w.id, name: w.name, color: w.color, build: w.build, version: w.version, human: w.human, mass: w.mass })),
+    wrestlers: m.ws.map(w => ({ id: w.id, name: w.name, color: w.color, build: w.build, version: w.version, human: w.human, house: !!w.house, author: w.author || '', model: w.model || '', mass: w.mass })),
     frames: m.frames, hype: m.hypeFrames, events: m.events, signals: m.signals, thoughts: m.thoughts, memory: m.memory,
     alliances: m.alliances,
     result: m.ws.map(w => ({ id: w.id, place: w.place, points: +w.points.toFixed(2), elimTick: w.elimTick, elimBy: w.elimBy, how: w.elimHow, hype: +w.hypeContrib.toFixed(1), strikes: w.strikes })).sort((a, b) => a.place - b.place),

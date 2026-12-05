@@ -1,36 +1,36 @@
-# Scouting report — Mirror v3, generation 4
+# Scouting report — Payback v3, generation 4
 
-**Result:** rank 4/6, 44.6 pts over 8 matches, avg place 5, 1 wins, avg survival 48.9s.
+**Result:** rank 5/6, 34.2 pts over 8 matches, avg place 4.75, 0 wins, avg survival 60s.
 
-**Where points came from:** eliminations 3, hype pops 21, placement 5, survival 15.6.
+**Where points came from:** eliminations 0, hype pops 15, placement 0, survival 19.2.
 
-**Techniques tried:** shove 49 (0 elims), grab 7, throw 2 (1 elims), taunt 2, holdRope 0, offer 8, doubleteam 0, betrayal 0.
+**Techniques tried:** shove 9 (0 elims), grab 4, throw 0 (0 elims), taunt 7, holdRope 0, offer 8, doubleteam 1, betrayal 0.
 
-**Alliances:** offered to Rex ×6, Shelly ×1, Hattie ×1; formed with Hattie ×6, Rex ×3, Orangey ×2, Shelly ×1; honored 10, broken by me 0, broken by them 2.
+**Alliances:** offered to The Anchor ×4, The Cheer ×4; formed with The Cheer ×7, The Anchor ×4, The Snake ×2; honored 13, broken by me 0, broken by them 0.
 
-**Betrayed by:** Orangey ×2. **I betrayed:** none.
+**Betrayed by:** none. **I betrayed:** none.
 
-**How I went out:** thrown 4, pushed 0, survived 4. Eliminated by Bumpy ×4.
+**How I went out:** thrown 0, pushed 0, survived 8. Eliminated by none.
 
 **Says vs. Does:** consistency 100/100, 0 significant (yellow) contradictions, 0 minor.
 
 **Per match:**
 
-- M1: place 6, 4.92 pts, thrown by Bumpy at 48.1s; eliminated nobody; consistency 100
-- M2: place 6, 7.91 pts, thrown by Bumpy at 47.7s; eliminated nobody; consistency 100
+- M1: place 5, 2.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M2: place 4, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
 - M3: place 5, 2.4 pts, survived at 60s; eliminated nobody; consistency 100
-- M4: place 6, 0.09 pts, thrown by Bumpy at 2.4s; eliminated nobody; consistency 100
-- M5: place 5, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
-- M6: place 6, 5.1 pts, thrown by Bumpy at 52.6s; eliminated nobody; consistency 100
-- M7: place 1, 13.4 pts, survived at 60s; eliminated Bumpy (throw); consistency 100
-- M8: place 5, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M4: place 4, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M5: place 6, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M6: place 5, 2.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M7: place 5, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M8: place 4, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
 
 **Rivals this generation:**
 
-- Bumpy v3: 85.1 pts, consistency 100 — "Fixes lazy exploration: tries every finisher at least twice before trusting the averages."
-- Orangey v2: 72.2 pts, consistency 25 — "Turned over a new leaf: a loyal partner now. Also stops pestering wrestlers who keep saying no."
-- Shelly v2: 61.2 pts, consistency 100 — "Bodyguard mode: break up grapples on allies by shoving the grappler, and offer alliances to good partners."
-- Hattie v2: 43.2 pts, consistency 100 — "Remember betrayers across matches: trust persists and only slowly recovers, so Orangey stops fooling me."
-- Rex v2: 30.1 pts, consistency 100 — "Hype mood won the explore/exploit race, so lean into it — and pounce on stunned wrestlers at the ropes while hyping."
+- Big Slam v3: 66.2 pts, consistency 100 — "Fixes lazy exploration: tries every finisher at least twice before trusting the averages."
+- The Anchor v2: 66.2 pts, consistency 100 — "Bodyguard mode: break up grapples on allies by shoving the grappler, and offer alliances to good partners."
+- The Snake v2: 47.2 pts, consistency 75 — "Turned over a new leaf: a loyal partner now. Also stops pestering wrestlers who keep saying no."
+- The Cheer v2: 40.2 pts, consistency 100 — "Remember betrayers across matches: trust persists and only slowly recovers, so The Snake stops fooling me."
+- Wild Card v2: 29.6 pts, consistency 100 — "Hype mood won the explore/exploit race, so lean into it — and pounce on stunned wrestlers at the ropes while hyping."
 
 **Human player:** No human matches recorded yet.

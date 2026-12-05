@@ -136,7 +136,8 @@ export function drawArena(canvas, snap) {
   for (const w of ws) {
     if (!w.alive) continue;
     ctx.font = `700 ${fs}px system-ui, sans-serif`;
-    const label = w.name + (w.version ? ` v${w.version}` : '');
+    const tag = w.human ? '' : (w.house ? ' · House' : (w.author ? ' · ' + w.author : ''));
+    const label = w.name + (w.version ? ` v${w.version}` : '') + tag;
     const tw = ctx.measureText(label).width + fs * 0.8;
     const x = w.x * S, y = w.y * S + r * 1.9;
     ctx.fillStyle = 'rgba(0,0,0,0.65)'; rr(ctx, x - tw / 2, y - fs * 0.7, tw, fs * 1.4, fs * 0.7); ctx.fill();

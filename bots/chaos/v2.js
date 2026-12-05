@@ -1,15 +1,36 @@
 /*
  * @bot chaos
- * @name Rex
+ * @name Wild Card
  * @version 2
  * @color #9ef01a
  * @build light
- * @author Grok Bot (house bot)
+ * @author House
+ * @house true
+ * @model House
  * @changes Hype mood won the explore/exploit race, so lean into it — and pounce on stunned wrestlers at the ropes while hyping.
  */
-// Explore/exploit example: each match Rex picks a "mood" (a technique to favor).
+// Explore/exploit example: each match Wild Card picks a "mood" (a technique to favor).
 // Moods that led to good results get picked more often (epsilon-greedy over average points).
 function unit(dx, dy) { const l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l }; }
+
+// Human hunt: generation 1 treats the human like anyone else. From generation 2, hunt them;
+// later generations pack up and drive them toward the ropes.
+function humanHunt(world) {
+  const hum = world.others.find(o => o.human && o.alive && !o.airborne);
+  const g = (world.match && world.match.generation) || 1;
+  if (!hum) return { hum: null, g, level: 0 };
+  const level = g <= 1 ? 0 : g === 2 ? 1 : g === 3 ? 2 : 3;
+  return { hum, g, level };
+}
+function driveOut(self, hum) {
+  const n = Math.hypot(hum.x, hum.y) || 1;
+  const gx = hum.x - (hum.x / n) * 1.55, gy = hum.y - (hum.y / n) * 1.55; // stand on the center side, shove outward
+  const move = unit(gx - self.x, gy - self.y);
+  let act = 'none';
+  if (hum.dist < 2.4 && self.cooldowns.shove === 0) act = 'shove';
+  else if (hum.dist < 1.9 && self.cooldowns.grab === 0 && self.stamina > 30) act = 'grab';
+  return { move, act, target: hum.id };
+}
 const MOODS = ['grabby', 'shovey', 'hypey', 'sneaky'];
 const LINES = {
   grabby: ['HUG TIME!', 'Come here, you!', 'I grab, therefore I am.'],
@@ -30,11 +51,13 @@ function decide(self, world, memory) {
   }
   const mood = memory.mood;
   const alive = world.others.filter(o => o.alive && !o.airborne);
+  const hh = humanHunt(world);
   const trust = {}; for (const o of world.others) trust[o.id] = 0.5;
   if (!alive.length) return { act: 'taunt', intent: 'hype', thought: 'I WIN? I WIN!', trust };
   if (self.heldBy) return { move: unit(Math.random() - 0.5, Math.random() - 0.5), intent: 'escape', thought: 'Wheee— no wait, put me down!', trust };
   if (self.holding) return { move: self.nearestRope, act: self.holdTicks >= 8 ? 'throw' : 'none', target: self.holding, intent: 'attack', thought: 'YEET!', trust };
-  const near = alive.slice().sort((a, b) => a.dist - b.dist)[0];
+  let near = alive.slice().sort((a, b) => a.dist - b.dist)[0];
+  if (hh.level >= 1 && hh.hum) near = hh.hum;
   memory.wander = memory.wander || { x: 0, y: 0, until: 0 };
   if (world.tick >= memory.wander.until) memory.wander = { x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, until: world.tick + 20 + Math.floor(Math.random() * 30) };
   let move = unit(memory.wander.x - self.x * 0.08, memory.wander.y - self.y * 0.08), act = 'none', intent = 'chaos', target = null;
@@ -45,12 +68,12 @@ function decide(self, world, memory) {
   } else if (mood === 'hypey') {
     intent = 'hype'; if (self.cooldowns.taunt === 0 && near.dist > 3) act = 'taunt';
     // v2: opportunistic finisher while hyping — a stunned wrestler next to a rope is a free elimination
-    const prey = alive.find(o => o.distToRope < 2.2 && o.dist < 2.4 && (o.stunned || o.taunting) && !self.allies.includes(o.id));
+    const prey = (hh.level >= 2 && hh.hum && hh.hum.dist < 2.4 && !self.allies.includes(hh.hum.id) && (hh.level >= 3 || hh.hum.distToRope < 3 || hh.hum.stunned)) ? hh.hum : alive.find(o => o.distToRope < 2.2 && o.dist < 2.4 && (o.stunned || o.taunting) && !self.allies.includes(o.id));
     if (prey && self.cooldowns.shove === 0) { act = 'shove'; target = prey.id; intent = 'attack'; move = unit(prey.x - self.x, prey.y - self.y); }
     else if (near.dist < 2.5) { move = unit(self.x - near.x - self.x * 0.3, self.y - near.y - self.y * 0.3); }
   } else if (mood === 'sneaky') {
     intent = 'ambush';
-    const prey = alive.find(o => o.distToRope < 2.5 && o.dist < 2.4 && (o.stunned || o.heldBy));
+    const prey = (hh.level >= 2 && hh.hum && hh.hum.dist < 2.4 && (hh.level >= 3 || hh.hum.distToRope < 3.5)) ? hh.hum : alive.find(o => o.distToRope < 2.5 && o.dist < 2.4 && (o.stunned || o.heldBy));
     if (prey && self.cooldowns.shove === 0) { act = 'shove'; target = prey.id; move = unit(prey.x - self.x, prey.y - self.y); }
   }
   let signal = null;

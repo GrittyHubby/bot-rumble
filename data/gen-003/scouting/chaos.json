@@ -1,27 +1,27 @@
 {
   "bot": "chaos",
-  "name": "Rex",
+  "name": "Wild Card",
   "version": 1,
   "generation": 3,
   "matches": 8,
   "result": {
-    "rank": 4,
+    "rank": 6,
     "of": 6,
-    "points": 31.5,
-    "avgPlace": 4.5,
+    "points": 22,
+    "avgPlace": 5.5,
     "wins": 0,
-    "avgSurvivalSec": 48.4
+    "avgSurvivalSec": 40.7
   },
   "pointsBySource": {
     "eliminations": 0,
-    "hypePops": 15,
-    "placement": 1,
-    "survival": 15.5
+    "hypePops": 9,
+    "placement": 0,
+    "survival": 13
   },
   "techniques": {
     "shove": {
-      "used": 43,
-      "perMatch": 5.4,
+      "used": 16,
+      "perMatch": 2,
       "eliminations": 0
     },
     "grab": {
@@ -34,8 +34,8 @@
       "eliminations": 0
     },
     "taunt": {
-      "used": 125,
-      "perMatch": 15.6
+      "used": 50,
+      "perMatch": 6.3
     },
     "holdRope": {
       "used": 0,
@@ -46,8 +46,8 @@
       "perMatch": 0
     },
     "doubleteam": {
-      "used": 0,
-      "perMatch": 0
+      "used": 1,
+      "perMatch": 0.1
     },
     "betrayal": {
       "used": 0,
@@ -57,10 +57,9 @@
   "alliances": {
     "offeredTo": {},
     "formedWith": {
-      "Hattie": 3,
-      "Mirror": 2
+      "The Cheer": 1
     },
-    "honored": 5,
+    "honored": 1,
     "brokenByMe": 0,
     "brokenByThem": 0
   },
@@ -68,41 +67,41 @@
   "betrayed": {},
   "howIWasEliminated": {
     "thrown": 1,
-    "pushed": 2,
-    "survived": 5,
+    "pushed": 4,
+    "survived": 3,
     "dq": 0
   },
   "eliminatedBy": {
-    "Bumpy": 3
+    "Big Slam": 5
   },
   "opponents": {
-    "Bumpy": {
-      "myAttacks": 14,
-      "theirAttacks": 14,
+    "Big Slam": {
+      "myAttacks": 7,
+      "theirAttacks": 161,
       "iEliminated": 0,
-      "eliminatedMe": 3
+      "eliminatedMe": 5
     },
-    "Shelly": {
-      "myAttacks": 16,
+    "The Anchor": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "The Snake": {
+      "myAttacks": 5,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "The Cheer": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "Payback": {
+      "myAttacks": 4,
       "theirAttacks": 1,
-      "iEliminated": 0,
-      "eliminatedMe": 0
-    },
-    "Orangey": {
-      "myAttacks": 13,
-      "theirAttacks": 0,
-      "iEliminated": 0,
-      "eliminatedMe": 0
-    },
-    "Hattie": {
-      "myAttacks": 0,
-      "theirAttacks": 0,
-      "iEliminated": 0,
-      "eliminatedMe": 0
-    },
-    "Mirror": {
-      "myAttacks": 0,
-      "theirAttacks": 0,
       "iEliminated": 0,
       "eliminatedMe": 0
     }
@@ -112,15 +111,15 @@
     "yellowMoments": 0,
     "minorMismatches": 0
   },
-  "hypeContributed": 269.7,
+  "hypeContributed": 133.2,
   "slowStrikes": 0,
   "perMatch": [
     {
       "match": 1,
-      "place": 5,
-      "points": 0.34,
-      "survivedSec": 8.4,
-      "eliminatedBy": "Bumpy",
+      "place": 6,
+      "points": 1.98,
+      "survivedSec": 49.6,
+      "eliminatedBy": "Big Slam",
       "how": "pushed",
       "eliminations": [],
       "consistency": 100,
@@ -128,10 +127,10 @@
     },
     {
       "match": 2,
-      "place": 3,
-      "points": 5.42,
-      "survivedSec": 35.5,
-      "eliminatedBy": "Bumpy",
+      "place": 6,
+      "points": 2.06,
+      "survivedSec": 51.5,
+      "eliminatedBy": "Big Slam",
       "how": "pushed",
       "eliminations": [],
       "consistency": 100,
@@ -139,7 +138,7 @@
     },
     {
       "match": 3,
-      "place": 4,
+      "place": 5,
       "points": 5.4,
       "survivedSec": 60,
       "eliminatedBy": null,
@@ -150,29 +149,18 @@
     },
     {
       "match": 4,
-      "place": 5,
-      "points": 5.4,
-      "survivedSec": 60,
-      "eliminatedBy": null,
-      "how": "survived",
+      "place": 6,
+      "points": 0.42,
+      "survivedSec": 10.6,
+      "eliminatedBy": "Big Slam",
+      "how": "pushed",
       "eliminations": [],
       "consistency": 100,
       "yellow": []
     },
     {
       "match": 5,
-      "place": 6,
-      "points": 5.4,
-      "survivedSec": 60,
-      "eliminatedBy": null,
-      "how": "survived",
-      "eliminations": [],
-      "consistency": 100,
-      "yellow": []
-    },
-    {
-      "match": 6,
-      "place": 4,
+      "place": 5,
       "points": 2.4,
       "survivedSec": 60,
       "eliminatedBy": null,
@@ -182,11 +170,22 @@
       "yellow": []
     },
     {
+      "match": 6,
+      "place": 6,
+      "points": 4.09,
+      "survivedSec": 27.3,
+      "eliminatedBy": "Big Slam",
+      "how": "pushed",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
       "match": 7,
-      "place": 4,
-      "points": 1.74,
-      "survivedSec": 43.5,
-      "eliminatedBy": "Bumpy",
+      "place": 5,
+      "points": 0.27,
+      "survivedSec": 6.9,
+      "eliminatedBy": "Big Slam",
       "how": "thrown",
       "eliminations": [],
       "consistency": 100,
@@ -210,37 +209,37 @@
   },
   "rivals": [
     {
-      "name": "Bumpy",
+      "name": "Big Slam",
       "version": 2,
-      "points": 106.2,
+      "points": 94.2,
       "consistency": 100,
       "changes": "Learns which finisher pays (explore/exploit over grab-throw vs. rope shove) and backs off when two foes close in."
     },
     {
-      "name": "Shelly",
+      "name": "The Anchor",
       "version": 2,
-      "points": 59.2,
+      "points": 65.2,
       "consistency": 100,
       "changes": "Bodyguard mode: break up grapples on allies by shoving the grappler, and offer alliances to good partners."
     },
     {
-      "name": "Orangey",
+      "name": "The Snake",
       "version": 2,
-      "points": 50.5,
+      "points": 51.1,
       "consistency": 75,
       "changes": "Turned over a new leaf: a loyal partner now. Also stops pestering wrestlers who keep saying no."
     },
     {
-      "name": "Hattie",
+      "name": "The Cheer",
       "version": 2,
-      "points": 27.6,
+      "points": 44.2,
       "consistency": 100,
-      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so Orangey stops fooling me."
+      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so The Snake stops fooling me."
     },
     {
-      "name": "Mirror",
+      "name": "Payback",
       "version": 2,
-      "points": 8.1,
+      "points": 29.7,
       "consistency": 100,
       "changes": "Stop fighting heavyweights alone: retreat to an ally and only strike back together or at the ropes."
     }

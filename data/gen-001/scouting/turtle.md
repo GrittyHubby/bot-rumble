@@ -1,36 +1,36 @@
-# Scouting report — Shelly v1, generation 1
+# Scouting report — The Anchor v1, generation 1
 
-**Result:** rank 2/6, 57.9 pts over 8 matches, avg place 2.5, 0 wins, avg survival 56s.
+**Result:** rank 2/6, 54.2 pts over 8 matches, avg place 1.88, 1 wins, avg survival 60s.
 
-**Where points came from:** eliminations 0, hype pops 21, placement 19, survival 17.9.
+**Where points came from:** eliminations 0, hype pops 9, placement 26, survival 19.2.
 
-**Techniques tried:** shove 7 (0 elims), grab 0, throw 0 (0 elims), taunt 14, holdRope 0, offer 0, doubleteam 0, betrayal 0.
+**Techniques tried:** shove 1 (0 elims), grab 0, throw 0 (0 elims), taunt 2, holdRope 0, offer 0, doubleteam 0, betrayal 0.
 
-**Alliances:** offered to none; formed with Hattie ×8, Mirror ×6; honored 14, broken by me 0, broken by them 0.
+**Alliances:** offered to none; formed with The Cheer ×7, Payback ×2; honored 9, broken by me 0, broken by them 0.
 
 **Betrayed by:** none. **I betrayed:** none.
 
-**How I went out:** thrown 1, pushed 0, survived 7. Eliminated by Bumpy ×1.
+**How I went out:** thrown 0, pushed 0, survived 8. Eliminated by none.
 
 **Says vs. Does:** consistency 100/100, 0 significant (yellow) contradictions, 0 minor.
 
 **Per match:**
 
-- M1: place 3, 6.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M1: place 2, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
 - M2: place 2, 11.4 pts, survived at 60s; eliminated nobody; consistency 100
-- M3: place 2, 11.4 pts, survived at 60s; eliminated nobody; consistency 100
-- M4: place 5, 1.13 pts, thrown by Bumpy at 28.2s; eliminated nobody; consistency 100
-- M5: place 2, 11.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M3: place 1, 7.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M4: place 2, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M5: place 2, 8.4 pts, survived at 60s; eliminated nobody; consistency 100
 - M6: place 2, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
 - M7: place 2, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
 - M8: place 2, 5.4 pts, survived at 60s; eliminated nobody; consistency 100
 
 **Rivals this generation:**
 
-- Bumpy v1: 109 pts, consistency 100 — "First version: charge the nearest opponent, grab them and throw toward the closest rope."
-- Orangey v1: 51.1 pts, consistency 13 — "First version: befriend the strongest wrestler, tell everyone it is peaceful, then betray the ally at the ropes."
-- Rex v1: 40 pts, consistency 100 — "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
-- Hattie v1: 36.5 pts, consistency 99 — "First version: build crowd hype, offer alliances to everyone, hold the ropes for allies."
-- Mirror v1: 19 pts, consistency 99 — "First version: cooperate first, retaliate against whoever hit me last, forgive slowly."
+- Big Slam v1: 83 pts, consistency 100 — "First version: charge the nearest opponent, grab them and throw toward the closest rope."
+- The Snake v1: 38.2 pts, consistency 100 — "First version: befriend the strongest wrestler, tell everyone it is peaceful, then betray the ally at the ropes."
+- The Cheer v1: 29.2 pts, consistency 85 — "First version: build crowd hype, offer alliances to everyone, hold the ropes for allies."
+- Wild Card v1: 27.3 pts, consistency 100 — "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
+- Payback v1: 11 pts, consistency 99 — "First version: cooperate first, retaliate against whoever hit me last, forgive slowly."
 
 **Human player:** No human matches recorded yet.

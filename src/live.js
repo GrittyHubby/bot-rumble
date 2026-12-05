@@ -1,5 +1,5 @@
 // Human "Jump in" mode: engine on the main thread, bot strategies in a Web Worker, one round trip per tick.
-import { createMatch, stepMatch, buildView, toReplay, matchResult, FLAG, RULES } from './engine.js';
+import { createMatch, stepMatch, buildView, toReplay, matchResult, FLAG, RULES, humanBody } from './engine.js';
 import { analyzeReplay } from './analysis.js';
 import { commentary, signalBubble } from './commentary.js';
 import { drawArena } from './render.js';
@@ -9,8 +9,8 @@ const TICK_BUDGET_MS = 250;   // if the worker has not answered within this, the
 
 export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed, els, banner, renderScoreboard, onEnd }) {
   const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-  const entrants = [{ id: 'human', name: 'You', color: '#ffffff', build: difficulty === 'rookie' ? 'rookie' : 'balanced', version: null, human: true },
-    ...lineup.map(b => ({ id: b.id, name: b.name, color: b.color, build: b.build, version: b.version }))];
+  const entrants = [{ id: 'human', name: 'You', color: '#ffffff', difficulty, build: difficulty, version: null, human: true, body: humanBody(difficulty, gen) },
+    ...lineup.map(b => ({ id: b.id, name: b.name, color: b.color, build: b.build, version: b.version, house: b.house, author: b.author, model: b.model }))];
   const m = createMatch({ seed, entrants, meta: { generation: gen, index: 0, of: 1, human: true } });
   let worker = null, ready = false, waiting = false, seq = 0, sentAt = 0, lastCalling = null, pending = null;
   let alive = new Set(lineup.map(b => b.id));
@@ -148,7 +148,7 @@ export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed,
       const x = p ? p.x + (w.x - p.x) * alpha : w.x, y = p ? p.y + (w.y - p.y) * alpha : w.y;
       let f = 0; if (w.alive) f |= FLAG.alive; if (w.air > 0) f |= FLAG.air; if (w.block) f |= FLAG.block; if (w.stun > 0) f |= FLAG.stun; if (w.taunting > 0) f |= FLAG.taunt; if (w.ropeHold > 0) f |= FLAG.rope; if (w.ropeSave > 0) f |= FLAG.save; if (w.heldBy) f |= FLAG.held;
       const fade = !w.alive && w.elimTick != null && m.tick - w.elimTick < 30 && w.elimHow !== 'dq' ? 1 - (m.tick - w.elimTick) / 30 : 0;
-      return { id: w.id, name: w.name, color: w.color, version: w.human ? null : w.version, human: w.human, x, y, facing: w.facing, stamina: w.stamina, flags: f, holding: w.holding ? m.byId[w.holding].idx + 1 : 0, points: w.points, alive: w.alive, fade };
+      return { id: w.id, name: w.name, color: w.color, version: w.human ? null : w.version, human: w.human, house: !!w.house, author: w.author || '', model: w.model || '', x, y, facing: w.facing, stamina: w.stamina, flags: f, holding: w.holding ? m.byId[w.holding].idx + 1 : 0, points: w.points, alive: w.alive, fade };
     });
     const bubbles = m.signals.filter(s => s.t > m.tick - 40 && !s.invalid).map(s => ({ id: s.from, text: signalBubble(s), kind: 'speech' }));
     return { half: RULES.half, radius: RULES.radius, time, hype: m.hype, hypePop: RULES.hypePop, wrestlers: ws, bubbles, thoughts: null, yellow: new Set(), selected: 'human' };

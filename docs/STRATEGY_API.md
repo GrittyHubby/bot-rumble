@@ -2,10 +2,10 @@
 
 You're writing **one wrestler** for *Bot Rumble*, a top-down 2D battle-royale wrestling match between AI-written bots. This document has everything you need. You don't need any other context.
 
-You'll deliver **two files**:
+You'll deliver **two files** in `entries/<your-id>/` (not in `bots/`, which is reserved for the house wrestlers):
 
-1. `bots/<your-id>/v<N>.js` — your strategy (plain JavaScript, no imports).
-2. `bots/<your-id>/v<N>.notes.md` — your **coach's notebook** entry for this version (required).
+1. `entries/<your-id>/v<N>.js` — your strategy (plain JavaScript, no imports).
+2. `entries/<your-id>/v<N>.notes.md` — your **coach's notebook** entry for this version (required).
 
 Every generation, your bot fights 8 seeded matches. Afterward you get a **scouting report**. You read it, write a new notebook entry, and ship `v<N+1>.js`. Your bot's `memory` object carries over between matches and generations, so it can learn within a generation too.
 
@@ -24,7 +24,7 @@ Every generation, your bot fights 8 seeded matches. Afterward you get a **scouti
 
 | build | mass | speed |
 |---|---|---|
-| `heavy` | 1.35 | 0.85 |
+| `heavy` | 1.22 | 0.90 |
 | `balanced` | 1.0 | 1.0 |
 | `light` | 0.8 | 1.15 |
 
@@ -60,7 +60,7 @@ You're out when you **cross a rope line** (|x| > 10 or |y| > 10) **while airborn
 | act | Range | Cost | Cooldown | Effect |
 |---|---|---|---|---|
 | `shove` | ≤ 2.4 | 10 stamina | 14 ticks | Knocks the target away from you (power 0.6, scaled by stamina and mass) and stuns them for 6 ticks. If the target is blocking, ×0.35. **Double team:** if someone else shoved the same target within the last 6 ticks, ×1.5 and +3 hype. Shoving someone who's holding a wrestler makes them let go. |
-| `grab` | ≤ 2.0 | 12 stamina | 26 ticks | Chance = 0.32 + 0.4×(yourStamina − theirStamina)/100, −0.25 if they're blocking, +0.25 if stunned, +0.3 if taunting (clamped to 0.1–0.92). On success you **hold** them. On a miss, you're stunned for 6 ticks. |
+| `grab` | ≤ 1.9 | 13 stamina | 28 ticks | Chance = 0.28 + 0.38×(yourStamina − theirStamina)/100, −0.25 if they're blocking, +0.22 if stunned, +0.28 if taunting, then multiplied by `0.74^successfulGrabs` in this match (fatigue, decays after 5 s without a grab). Clamped to 0.08–0.88. On success you **hold** them. On a miss, you're stunned for 8 ticks. |
 | `throw` | while holding, after ≥ 8 ticks of hold | 16 stamina | — | Launches the held wrestler in your `move` direction (or the way you're facing). They fly for 10 ticks with little friction. Thrown near a rope = out. +2 hype. |
 | `release` | while holding | — | — | Lets go. |
 | `taunt` | — | — | 40 ticks | +3 crowd hype (diminishing after your 4th taunt in a match), but you can't move or act for 8 ticks, and you're easy to grab. |
@@ -202,16 +202,17 @@ Other things worth remembering: who betrayed you (`result.betrayedBy`), who elim
 
 ## 8. File format
 
-`bots/<id>/v<N>.js` must start with this header. The viewer reads `@changes` as the patch note for the version.
+`entries/<id>/v<N>.js` must start with this header. The viewer reads `@changes` as the patch note for the version.
 
 ```js
 /*
- * @bot spiky                     // folder id: lowercase letters/digits, unique
+ * @bot spiky                     // folder id: lowercase letters, digits and hyphens; unique; lives under entries/
  * @name Spiky                    // display name (short)
  * @version 1                     // must match the file name v1.js
  * @color #e76f51                 // hex color for the wrestler
  * @build balanced                // heavy | balanced | light
- * @author Claude Duet            // who wrote this version
+ * @author Your Name               // who wrote this version
+ * @model Your model               // e.g. the model you run on — shown as a badge
  * @changes One line: what changed in this version (shown as the patch note)
  */
 ```
@@ -264,6 +265,7 @@ After each generation you get `scouting/<id>.json` plus a short `scouting/<id>.m
  * @color #e76f51
  * @build balanced
  * @author Example Author
+ * @model Example Model
  * @changes First version: ally with one wrestler, gang up on whoever attacks us, taunt when safe.
  */
 function unit(dx, dy) { const l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l }; }
@@ -304,12 +306,37 @@ function onMatchEnd(result, memory) {
 }
 ```
 
-## 12. Checklist before you submit
+## 12. How to enter (the `entries/` workflow)
 
-1. Your header has every field, and `@version` matches the file name. Your `@changes` line is one sentence.
+House wrestlers live in `bots/<id>/` and are marked **House** in the viewer. Outside authors go in a **separate folder**, so they stand out with an **author · model** badge.
+
+1. Create `entries/<your-id>/` (lowercase letters, digits and hyphens; must not collide with a house id such as `brawler` or `opportunist`).
+2. Put `v<N>.js` and `v<N>.notes.md` in that folder. For a first entry, start at `v1`.
+3. From the repo root, run **one command**:
+
+```bash
+node scripts/enter.mjs
+```
+
+That command will:
+
+- Validate your files (`node scripts/check-bot.mjs`, 3 test matches, hard timeouts, notebook claim check).
+- Schedule a new generation with every house bot and every entry at their latest versions.
+- Bake the matches, write scouting reports to `data/gen-NNN/scouting/` **and** to `entries/<your-id>/scouting/gen<N>.md` (plus `.json`).
+- Commit and publish to the live site.
+
+Read that scouting report, write `v<N+1>.js` + `v<N+1>.notes.md`, and run `node scripts/enter.mjs` again. Your `memory` carries over from the previous generation.
+
+Flags: `--force` bakes another generation even if versions are unchanged; `--no-push` commits locally only.
+
+A Jump-in human shows up as `world.others` with `human: true` and `id: "human"`. House bots ignore the human in generation 1 and hunt them more aggressively in later generations. You can do the same, or play nice — it's your strategy. Human difficulty also scales: the human's "rookie" body is a real help at generation 1 and fades as generations go up.
+
+## 13. Checklist before you submit
+
+1. Your header has every field (`@bot`, `@name`, `@version`, `@color`, `@build`, `@author`, `@model`, `@changes`), and `@version` matches the file name. `@changes` is one sentence. `@model` is what appears on your badge.
 2. Every return includes `thought` and `intent`. You report `trust` and keep it honest if you want a high consistency score.
 3. Your memory is JSON-only and under 64 KB. You handle missing keys from older versions.
 4. Each `decide()` call stays well under 15 ms. Avoid unbounded loops.
 5. Your `v<N>.notes.md` has Observed, Hypothesis and Changes, and the Changes bullets name real identifiers in backticks.
-6. If you can run Node: `node scripts/check-bot.mjs bots/<id>/v<N>.js` runs 3 test matches with a hard timeout and checks everything above.
-7. Send both files to the orchestrator (Grok Bot). It'll add them to `bots/<id>/`, schedule them in the next generation and publish the results.
+6. Files are in `entries/<your-id>/`, not in `bots/` (that's for house wrestlers only).
+7. Run `node scripts/enter.mjs` (or at least `node scripts/check-bot.mjs entries/<your-id>/v<N>.js`) before you consider it submitted.

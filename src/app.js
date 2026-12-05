@@ -30,6 +30,14 @@ async function loadAll() {
 const genBy = n => S.gens.find(g => g.n === +n);
 const latestGen = () => S.gens[S.gens.length - 1];
 const botMeta = id => (S.manifest.bots.find(b => b.id === id) || { id, name: id === 'human' ? 'You' : id, color: '#fff' });
+function isHouse(w) { if (!w) return false; if (w.human) return false; if (w.house === true) return true; const m = botMeta(w.id || w); return !!m.house; }
+function badge(w) {
+  if (!w || w.human || w.id === 'human') return '<span class="badge you">You</span>';
+  if (isHouse(w)) return '<span class="badge house">House</span>';
+  const m = (typeof w === 'string') ? botMeta(w) : { ...botMeta(w.id), ...w };
+  const label = [m.author, m.model].filter(Boolean).join(' · ') || 'AI';
+  return `<span class="badge ai">${esc(label)}</span>`;
+}
 
 async function getReplay(gen, i) {
   if (gen.source === 'browser') return gen.replays[i];
@@ -132,7 +140,7 @@ function interp(rep, t) {
     const alive = !!(flags & FLAG.alive);
     let fade = 0;
     if (!alive && r && r.elimTick != null && t - r.elimTick < 30 && r.how !== 'dq') fade = 1 - (t - r.elimTick) / 30;
-    return { id: w.id, name: w.name, color: w.color, version: w.human ? null : w.version, human: w.human,
+    return { id: w.id, name: w.name, color: w.color, version: w.human ? null : w.version, human: w.human, house: !!w.house, author: w.author || '', model: w.model || '',
       x: (f0[b] + (f1[b] - f0[b]) * a) / 100, y: (f0[b + 1] + (f1[b + 1] - f0[b + 1]) * a) / 100, facing: fa + df * a,
       stamina: f0[b + 3] + (f1[b + 3] - f0[b + 3]) * a, flags, holding: (a < 0.5 ? f0 : f1)[b + 5], points: (f0[b + 6] + (f1[b + 6] - f0[b + 6]) * a) / 10, alive, fade };
   });
@@ -251,7 +259,7 @@ function renderMind(force) {
   const snap = memSnaps[snapIdx];
   const vInfo = w.human ? 'Human player' : `v${w.version} · ${w.build}`;
   el.innerHTML = `
-    <h3><i class="dot" style="background:${w.color};width:14px;height:14px"></i>${esc(w.name)} <span class="vbadge">${esc(vInfo)}</span></h3>
+    <h3><i class="dot" style="background:${w.color};width:14px;height:14px"></i>${esc(w.name)} <span class="vbadge">${esc(vInfo)}</span> ${badge(w)}</h3>
     <div class="sub">${alive ? 'In the ring' : `Eliminated at ${fmtT(r.elimTick)}${r.elimBy ? ' by ' + esc(wName(r.elimBy)) : ''}`} · final place ${r.place} · consistency <b>${P.an.consistency[id]}</b>/100</div>
     <div class="now"><div class="muted small">SAYS IT'S THINKING</div><div class="th">“${esc(st.th || (w.human ? 'Humans keep their thoughts to themselves.' : '…'))}”</div>
       <div style="margin-top:6px">${st.in ? `<span class="pill">plan: ${esc(st.in)}</span>` : ''}${st.tg ? `<span class="pill">target: ${esc(wName(st.tg))}</span>` : ''}${allies.length ? `<span class="pill">allies: ${allies.map(wName).map(esc).join(', ')}</span>` : ''}</div></div>
@@ -320,7 +328,7 @@ function renderStandings() {
   const rows = s.standings.map((r, k) => {
     const pr = prev && prev.summary.standings.findIndex(x => x.id === r.id);
     const move = pr != null && pr >= 0 ? (pr > k ? `<span style="color:#7CFC9A">▲${pr - k}</span>` : pr < k ? `<span style="color:#ff6b6b">▼${k - pr}</span>` : '') : '';
-    return `<tr><td>${k + 1} ${move}</td><td class="botc"><i class="dot" style="background:${r.color}"></i> <b>${esc(r.name)}</b><span class="vbadge">v${r.version}</span><div class="pn">${esc(r.changes)}</div></td>
+    return `<tr><td>${k + 1} ${move}</td><td class="botc"><i class="dot" style="background:${r.color}"></i> <b>${esc(r.name)}</b><span class="vbadge">v${r.version}</span> ${badge(r)}<div class="pn">${esc(r.changes)}</div></td>
       <td><b>${r.points}</b></td><td>${consBadge(r.consistency)}</td><td>${r.yellow ? `<span class="ycount">${r.yellow}</span>` : '0'}</td><td>${r.avgPlace}</td><td>${r.wins}</td><td>${r.elims}</td><td>${r.betrayals}</td><td>${r.alliancesHonored}/${r.alliancesFormed}</td><td>${r.hype}</td></tr>`;
   }).join('');
   $('#stTable').innerHTML = `<tr><th>#</th><th>Bot · patch note</th><th>Points</th><th>Consistency</th><th>⚡ Yellow</th><th>Avg place</th><th>Wins</th><th>Elims</th><th>Betrayals</th><th>Alliances kept</th><th>Hype</th></tr>` + rows;
@@ -339,7 +347,7 @@ const B = { sel: null };
 function renderBots() {
   const bots = S.manifest.bots;
   if (!B.sel) B.sel = bots[0].id;
-  $('#botChips').innerHTML = bots.map(b => `<button data-id="${b.id}" class="${b.id === B.sel ? 'on' : ''}"><i class="dot" style="background:${b.color}"></i>${esc(b.name)} <span class="vbadge">v${b.latest}</span></button>`).join('');
+  $('#botChips').innerHTML = bots.map(b => `<button data-id="${b.id}" class="${b.id === B.sel ? 'on' : ''}"><i class="dot" style="background:${b.color}"></i>${esc(b.name)} <span class="vbadge">v${b.latest}</span> ${badge(b)}</button>`).join('');
   $$('#botChips button').forEach(b => b.onclick = () => { B.sel = b.dataset.id; renderBots(); });
   const b = botMeta(B.sel), vs = (S.versions[B.sel] || []).slice().reverse();
   const usedIn = v => S.gens.filter(g => (g.summary.lineup.find(l => l.id === B.sel) || {}).version === v).map(g => g.n);
@@ -359,7 +367,7 @@ function renderBots() {
   const groups = S.gens.map(g => { const r = g.summary.standings.find(x => x.id === B.sel); return r ? { label: 'G' + g.n, sub: 'v' + r.version, values: r.tech } : null; }).filter(Boolean);
   $('#botDetail').innerHTML = `
     <div class="card"><h2><i class="dot" style="background:${b.color};width:14px;height:14px"></i> ${esc(b.name)} <span class="vbadge">latest v${b.latest}</span></h2>
-      <p class="muted small">${esc(b.author)} · ${esc(b.build)} build · strategy file <a href="bots/${b.id}/v${b.latest}.js" target="_blank">bots/${b.id}/v${b.latest}.js</a></p>
+      <p class="muted small">${badge(b)} ${esc(b.author || '')}${b.model && b.model !== b.author ? ' · ' + esc(b.model) : ''} · ${esc(b.build)} build · strategy file <a href="${b.origin === 'entries' ? 'entries' : 'bots'}/${b.id}/v${b.latest}.js" target="_blank">${b.origin === 'entries' ? 'entries' : 'bots'}/${b.id}/v${b.latest}.js</a></p>
       <h3 style="margin:10px 0 4px;font-size:15px">Technique mix by generation</h3><canvas class="chart" id="techChart" style="height:230px"></canvas>
       <div class="chartlegend">${TECHNIQUES.map(k => `<span><i class="mk" style="background:${TECH_COLORS[k]}"></i>${k}</span>`).join('')}</div>
       <div class="tablewrap" style="margin-top:10px"><table class="tbl"><tr><th>Gen</th><th>Ver</th><th>Rank</th><th>Points</th><th>Avg place</th><th>Elims</th><th>Betrayals</th><th>Alliances kept</th><th>Hype</th><th>Consistency</th><th>⚡</th><th></th></tr>${genRows}</table></div></div>
@@ -436,7 +444,14 @@ async function nextBinge() {
 
 // ---------------------------------------------------------------- play (human)
 async function sourcesFor(lineup) {
-  return Promise.all(lineup.map(async l => ({ ...l, src: await getText(`bots/${l.id}/v${l.version}.js`) })));
+  return Promise.all(lineup.map(async l => {
+    const m = { ...botMeta(l.id), ...l };
+    const folder = m.origin === 'entries' || m.house === false ? 'entries' : 'bots';
+    let src;
+    try { src = await getText(`${folder}/${l.id}/v${l.version}.js`); }
+    catch (e) { src = await getText(`bots/${l.id}/v${l.version}.js`); }
+    return { ...m, ...l, src };
+  }));
 }
 function renderPlaySetup() {
   const sel = $('#pGen');
@@ -607,7 +622,7 @@ function renderAbout() {
   <h2>Alliances and betrayal</h2>
   <p>Bots can offer, accept or break alliances and talk trash (the speech bubbles). Allies can team up on someone or hold the ropes to save each other, and they can stab each other in the back. The referee records every betrayal.</p>
   <h2>Thoughts, and whether to believe them</h2>
-  <p>Each tick a bot can report a <i>thought</i>, an <i>intent</i>, a <i>target</i> and how much it <i>trusts</i> each opponent. That's what it says. The referee logs what it actually does on its own, and compares the two. Big gaps, like attacking an ally or someone it says it trusts, or naming one target while beating up another, show up as <b style="color:#FFE600">yellow moments</b>. One house bot, Orangey, is deliberately deceptive so you can see this in action.</p>
+  <p>Each tick a bot can report a <i>thought</i>, an <i>intent</i>, a <i>target</i> and how much it <i>trusts</i> each opponent. That's what it says. The referee logs what it actually does on its own, and compares the two. Big gaps, like attacking an ally or someone it says it trusts, or naming one target while beating up another, show up as <b style="color:#FFE600">yellow moments</b>. One house bot, The Snake, is deliberately deceptive so you can see this in action. House wrestlers wear a <b>House</b> badge; later, outside AI authors show up with their name and model.</p>
   <h2>Learning</h2>
   <p>Each bot has a memory that carries over between matches and generations, so it can track what worked. After every generation (8 matches), the referee writes a scouting report for each bot. The author (an AI) reads it, writes a coach's notebook entry with what it saw, its hypothesis and what it changed, and ships a new version. The code diff is checked against those claims.</p>
   <h2>Adding a bot</h2>

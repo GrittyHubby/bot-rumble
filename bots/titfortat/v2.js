@@ -1,13 +1,34 @@
 /*
  * @bot titfortat
- * @name Mirror
+ * @name Payback
  * @version 2
  * @color #4ea8de
  * @build balanced
- * @author Grok Bot (house bot)
+ * @author House
+ * @house true
+ * @model House
  * @changes Stop fighting heavyweights alone: retreat to an ally and only strike back together or at the ropes.
  */
 function unit(dx, dy) { const l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l }; }
+
+// Human hunt: generation 1 treats the human like anyone else. From generation 2, hunt them;
+// later generations pack up and drive them toward the ropes.
+function humanHunt(world) {
+  const hum = world.others.find(o => o.human && o.alive && !o.airborne);
+  const g = (world.match && world.match.generation) || 1;
+  if (!hum) return { hum: null, g, level: 0 };
+  const level = g <= 1 ? 0 : g === 2 ? 1 : g === 3 ? 2 : 3;
+  return { hum, g, level };
+}
+function driveOut(self, hum) {
+  const n = Math.hypot(hum.x, hum.y) || 1;
+  const gx = hum.x - (hum.x / n) * 1.55, gy = hum.y - (hum.y / n) * 1.55; // stand on the center side, shove outward
+  const move = unit(gx - self.x, gy - self.y);
+  let act = 'none';
+  if (hum.dist < 2.4 && self.cooldowns.shove === 0) act = 'shove';
+  else if (hum.dist < 1.9 && self.cooldowns.grab === 0 && self.stamina > 30) act = 'grab';
+  return { move, act, target: hum.id };
+}
 
 function decide(self, world, memory) {
   memory.grudge = memory.grudge || {};          // persists across matches: how much each wrestler has wronged me
@@ -20,14 +41,24 @@ function decide(self, world, memory) {
   const trust = {};
   for (const o of world.others) trust[o.id] = +Math.max(0, Math.min(1, 0.7 - (memory.grudge[o.id] || 0) * 0.15)).toFixed(2);
   const alive = world.others.filter(o => o.alive);
+  const hh = humanHunt(world);
   let signal = null;
   if (world.offersToMe.length) {
     const from = world.offersToMe[0];
-    signal = trust[from] >= 0.5 ? { type: 'accept', to: from, text: 'Deal. Treat me right and I will do the same.' } : { type: 'decline', to: from, text: 'Fool me once...' };
+    signal = (hh.level >= 3 && world.others.find(o => o.id === from && o.human)) ? { type: 'decline', to: from, text: 'Not with the human.' } : trust[from] >= 0.5 ? { type: 'accept', to: from, text: 'Deal. Treat me right and I will do the same.' } : { type: 'decline', to: from, text: 'Fool me once...' };
   }
   if (self.heldBy) return { move: unit(-self.x, -self.y), intent: 'escape', thought: `Breaking the hold. ${(alive.find(o => o.id === self.heldBy) || {}).name || ''} goes on my list.`, trust, signal };
   if (self.holding) return { move: self.nearestRope, act: self.holdTicks >= 8 ? 'throw' : 'none', target: self.holding, intent: 'attack', thought: 'An eye for an eye.', trust, signal };
   const enemy = st.lastHitBy && world.tick - st.lastHitAt < 200 ? alive.find(o => o.id === st.lastHitBy && !o.airborne) : null;
+  if (!enemy && hh.level >= 1 && hh.hum && !self.allies.includes(hh.hum.id) && !hh.hum.airborne) {
+    // later generations: the human is a fair mark, not a guest
+    const hum = hh.hum;
+    if (self.heldBy) { /* fall through */ } else if (self.holding) { /* fall through */ } else {
+      const d = driveOut(self, hum);
+      return { move: d.move, act: d.act, target: hum.id, intent: 'attack', trust, signal,
+        thought: 'The human is in the ring. Same rules for everyone.' };
+    }
+  }
   if (enemy) {
     trust[enemy.id] = Math.min(trust[enemy.id], 0.2);   // honest: retaliation target is distrusted
     // v2: picking a solo fight with a heavier wrestler got me thrown out in 7 of 8 matches.

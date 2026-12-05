@@ -1,32 +1,32 @@
 {
   "bot": "opportunist",
-  "name": "Orangey",
+  "name": "The Snake",
   "version": 2,
   "generation": 4,
   "matches": 8,
   "result": {
-    "rank": 2,
+    "rank": 3,
     "of": 6,
-    "points": 72.2,
-    "avgPlace": 2.25,
-    "wins": 3,
+    "points": 47.2,
+    "avgPlace": 2.75,
+    "wins": 0,
     "avgSurvivalSec": 60
   },
   "pointsBySource": {
-    "eliminations": 9,
-    "hypePops": 24,
-    "placement": 20,
+    "eliminations": 0,
+    "hypePops": 15,
+    "placement": 13,
     "survival": 19.2
   },
   "techniques": {
     "shove": {
-      "used": 7,
-      "perMatch": 0.9,
-      "eliminations": 3
+      "used": 5,
+      "perMatch": 0.6,
+      "eliminations": 0
     },
     "grab": {
-      "used": 1,
-      "perMatch": 0.1
+      "used": 0,
+      "perMatch": 0
     },
     "throw": {
       "used": 0,
@@ -42,41 +42,35 @@
       "perMatch": 0
     },
     "offer": {
-      "used": 79,
-      "perMatch": 9.9
+      "used": 196,
+      "perMatch": 24.5
     },
     "doubleteam": {
       "used": 1,
       "perMatch": 0.1
     },
     "betrayal": {
-      "used": 7,
-      "perMatch": 0.9
+      "used": 0,
+      "perMatch": 0
     }
   },
   "alliances": {
     "offeredTo": {
-      "Hattie": 16,
-      "Mirror": 17,
-      "Shelly": 17,
-      "Bumpy": 16,
-      "Rex": 13
+      "The Cheer": 16,
+      "Payback": 84,
+      "The Anchor": 87,
+      "Big Slam": 9
     },
     "formedWith": {
-      "Shelly": 2,
-      "Mirror": 2,
-      "Rex": 4
+      "The Anchor": 3,
+      "Payback": 2
     },
-    "honored": 1,
-    "brokenByMe": 7,
+    "honored": 5,
+    "brokenByMe": 0,
     "brokenByThem": 0
   },
   "betrayedBy": {},
-  "betrayed": {
-    "Mirror": 2,
-    "Shelly": 1,
-    "Rex": 4
-  },
+  "betrayed": {},
   "howIWasEliminated": {
     "thrown": 0,
     "pushed": 0,
@@ -85,49 +79,49 @@
   },
   "eliminatedBy": {},
   "opponents": {
-    "Bumpy": {
-      "myAttacks": 1,
-      "theirAttacks": 7,
+    "Big Slam": {
+      "myAttacks": 5,
+      "theirAttacks": 34,
       "iEliminated": 0,
       "eliminatedMe": 0
     },
-    "Shelly": {
-      "myAttacks": 1,
-      "theirAttacks": 1,
-      "iEliminated": 0,
-      "eliminatedMe": 0
-    },
-    "Hattie": {
+    "The Anchor": {
       "myAttacks": 0,
       "theirAttacks": 0,
       "iEliminated": 0,
       "eliminatedMe": 0
     },
-    "Mirror": {
-      "myAttacks": 2,
-      "theirAttacks": 11,
+    "The Cheer": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
       "iEliminated": 0,
       "eliminatedMe": 0
     },
-    "Rex": {
-      "myAttacks": 4,
+    "Payback": {
+      "myAttacks": 0,
       "theirAttacks": 0,
-      "iEliminated": 3,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "Wild Card": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
+      "iEliminated": 0,
       "eliminatedMe": 0
     }
   },
   "saysVsDoes": {
-    "consistency": 25,
-    "yellowMoments": 7,
-    "minorMismatches": 1
+    "consistency": 75,
+    "yellowMoments": 0,
+    "minorMismatches": 5
   },
-  "hypeContributed": 15,
+  "hypeContributed": 5,
   "slowStrikes": 0,
   "perMatch": [
     {
       "match": 1,
       "place": 3,
-      "points": 9.4,
+      "points": 3.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -137,25 +131,14 @@
     },
     {
       "match": 2,
-      "place": 3,
-      "points": 9.4,
+      "place": 2,
+      "points": 8.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
       "eliminations": [],
-      "consistency": 0,
-      "yellow": [
-        {
-          "t": 9.9,
-          "said": "Allied with Mirror",
-          "did": "grabbed Mirror"
-        },
-        {
-          "t": 53,
-          "said": "Allied with Shelly",
-          "did": "shoved Shelly"
-        }
-      ]
+      "consistency": 100,
+      "yellow": []
     },
     {
       "match": 3,
@@ -170,58 +153,36 @@
     },
     {
       "match": 4,
-      "place": 1,
-      "points": 10.4,
+      "place": 2,
+      "points": 8.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
-      "eliminations": [
-        "Rex (shove)"
-      ],
-      "consistency": 0,
-      "yellow": [
-        {
-          "t": 28,
-          "said": "Allied with Rex",
-          "did": "shoved Rex → out of the ring"
-        }
-      ]
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
     },
     {
       "match": 5,
-      "place": 1,
-      "points": 13.4,
-      "survivedSec": 60,
-      "eliminatedBy": null,
-      "how": "survived",
-      "eliminations": [
-        "Rex (shove)"
-      ],
-      "consistency": 0,
-      "yellow": [
-        {
-          "t": 16.1,
-          "said": "Allied with Rex",
-          "did": "shoved Rex → out of the ring"
-        }
-      ]
-    },
-    {
-      "match": 6,
-      "place": 3,
-      "points": 6.4,
+      "place": 4,
+      "points": 5.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
       "eliminations": [],
       "consistency": 0,
-      "yellow": [
-        {
-          "t": 15.4,
-          "said": "Allied with Rex",
-          "did": "shoved Rex"
-        }
-      ]
+      "yellow": []
+    },
+    {
+      "match": 6,
+      "place": 3,
+      "points": 3.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 0,
+      "yellow": []
     },
     {
       "match": 7,
@@ -231,33 +192,19 @@
       "eliminatedBy": null,
       "how": "survived",
       "eliminations": [],
-      "consistency": 0,
-      "yellow": [
-        {
-          "t": 9.1,
-          "said": "Allied with Mirror",
-          "did": "shoved Mirror"
-        }
-      ]
+      "consistency": 100,
+      "yellow": []
     },
     {
       "match": 8,
-      "place": 1,
-      "points": 13.4,
+      "place": 2,
+      "points": 8.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
-      "eliminations": [
-        "Rex (shove)"
-      ],
-      "consistency": 0,
-      "yellow": [
-        {
-          "t": 17.1,
-          "said": "Allied with Rex",
-          "did": "shoved Rex → out of the ring"
-        }
-      ]
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
     }
   ],
   "human": {
@@ -266,37 +213,37 @@
   },
   "rivals": [
     {
-      "name": "Bumpy",
+      "name": "Big Slam",
       "version": 3,
-      "points": 85.1,
+      "points": 66.2,
       "consistency": 100,
       "changes": "Fixes lazy exploration: tries every finisher at least twice before trusting the averages."
     },
     {
-      "name": "Shelly",
+      "name": "The Anchor",
       "version": 2,
-      "points": 61.2,
+      "points": 66.2,
       "consistency": 100,
       "changes": "Bodyguard mode: break up grapples on allies by shoving the grappler, and offer alliances to good partners."
     },
     {
-      "name": "Mirror",
+      "name": "The Cheer",
+      "version": 2,
+      "points": 40.2,
+      "consistency": 100,
+      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so The Snake stops fooling me."
+    },
+    {
+      "name": "Payback",
       "version": 3,
-      "points": 44.6,
+      "points": 34.2,
       "consistency": 100,
       "changes": "Evade before I get hit: keep away from the grappler and off the ropes, hide behind allies."
     },
     {
-      "name": "Hattie",
+      "name": "Wild Card",
       "version": 2,
-      "points": 43.2,
-      "consistency": 100,
-      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so Orangey stops fooling me."
-    },
-    {
-      "name": "Rex",
-      "version": 2,
-      "points": 30.1,
+      "points": 29.6,
       "consistency": 100,
       "changes": "Hype mood won the explore/exploit race, so lean into it — and pounce on stunned wrestlers at the ropes while hyping."
     }

@@ -143,7 +143,7 @@ export function summarizeGeneration({ n, lineup, matches, memoriesEnd, createdAt
   // matches: [{i, seed, file, replay, analysis}]
   const st = {};
   for (const b of lineup) st[b.id] = {
-    id: b.id, name: b.name, color: b.color, version: b.version, changes: b.changes || '', points: 0, places: [], wins: 0, elims: 0, elimsVia: {},
+    id: b.id, name: b.name, color: b.color, version: b.version, changes: b.changes || '', house: !!b.house, author: b.author || '', model: b.model || '', origin: b.origin || (b.house ? 'bots' : ''), points: 0, places: [], wins: 0, elims: 0, elimsVia: {},
     betrayals: 0, betrayedBy: 0, alliancesFormed: 0, alliancesHonored: 0, hype: 0, consistency: [], yellow: 0, minor: 0, survivedTicks: 0,
     tech: Object.fromEntries(TECHNIQUES.map(t => [t, 0])), pointsBy: { eliminations: 0, hypePops: 0, placement: 0, survival: 0 }, strikes: 0,
   };

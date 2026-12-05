@@ -1,36 +1,36 @@
-# Scouting report — Mirror v1, generation 1
+# Scouting report — Payback v1, generation 1
 
-**Result:** rank 6/6, 19 pts over 8 matches, avg place 5.38, 1 wins, avg survival 15.8s.
+**Result:** rank 6/6, 11 pts over 8 matches, avg place 5.25, 0 wins, avg survival 34.3s.
 
-**Where points came from:** eliminations 3, hype pops 6, placement 5, survival 5.1.
+**Where points came from:** eliminations 0, hype pops 0, placement 0, survival 11.
 
-**Techniques tried:** shove 27 (0 elims), grab 20, throw 9 (1 elims), taunt 0, holdRope 0, offer 9, doubleteam 0, betrayal 0.
+**Techniques tried:** shove 22 (0 elims), grab 14, throw 3 (0 elims), taunt 2, holdRope 0, offer 10, doubleteam 0, betrayal 0.
 
-**Alliances:** offered to Shelly ×6, Orangey ×2, Hattie ×1; formed with Shelly ×6, Hattie ×3, Orangey ×2; honored 10, broken by me 0, broken by them 1.
+**Alliances:** offered to The Snake ×4, Wild Card ×3, The Anchor ×2, The Cheer ×1; formed with The Cheer ×4, The Snake ×4, The Anchor ×2, Wild Card ×1; honored 11, broken by me 0, broken by them 0.
 
-**Betrayed by:** Orangey ×1. **I betrayed:** none.
+**Betrayed by:** none. **I betrayed:** none.
 
-**How I went out:** thrown 7, pushed 0, survived 1. Eliminated by Bumpy ×7.
+**How I went out:** thrown 5, pushed 0, survived 3. Eliminated by Big Slam ×5.
 
 **Says vs. Does:** consistency 99/100, 0 significant (yellow) contradictions, 1 minor.
 
 **Per match:**
 
-- M1: place 6, 0.96 pts, thrown by Bumpy at 24.1s; eliminated nobody; consistency 94
-- M2: place 6, 0.37 pts, thrown by Bumpy at 9.3s; eliminated nobody; consistency 100
-- M3: place 1, 16.4 pts, survived at 60s; eliminated Bumpy (throw); consistency 100
-- M4: place 6, 0.25 pts, thrown by Bumpy at 6.3s; eliminated nobody; consistency 100
-- M5: place 6, 0.2 pts, thrown by Bumpy at 5.1s; eliminated nobody; consistency 100
-- M6: place 6, 0.26 pts, thrown by Bumpy at 6.5s; eliminated nobody; consistency 100
-- M7: place 6, 0.21 pts, thrown by Bumpy at 5.3s; eliminated nobody; consistency 100
-- M8: place 6, 0.39 pts, thrown by Bumpy at 9.8s; eliminated nobody; consistency 100
+- M1: place 5, 1.12 pts, thrown by Big Slam at 28.1s; eliminated nobody; consistency 89
+- M2: place 6, 0.58 pts, thrown by Big Slam at 14.5s; eliminated nobody; consistency 100
+- M3: place 4, 2.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M4: place 5, 2.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M5: place 5, 1.58 pts, thrown by Big Slam at 39.5s; eliminated nobody; consistency 100
+- M6: place 6, 0.16 pts, thrown by Big Slam at 4.2s; eliminated nobody; consistency 100
+- M7: place 5, 2.4 pts, survived at 60s; eliminated nobody; consistency 100
+- M8: place 6, 0.31 pts, thrown by Big Slam at 7.8s; eliminated nobody; consistency 100
 
 **Rivals this generation:**
 
-- Bumpy v1: 109 pts, consistency 100 — "First version: charge the nearest opponent, grab them and throw toward the closest rope."
-- Shelly v1: 57.9 pts, consistency 100 — "First version: hold the center, block when crowded, shove anyone who wanders near the ropes."
-- Orangey v1: 51.1 pts, consistency 13 — "First version: befriend the strongest wrestler, tell everyone it is peaceful, then betray the ally at the ropes."
-- Rex v1: 40 pts, consistency 100 — "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
-- Hattie v1: 36.5 pts, consistency 99 — "First version: build crowd hype, offer alliances to everyone, hold the ropes for allies."
+- Big Slam v1: 83 pts, consistency 100 — "First version: charge the nearest opponent, grab them and throw toward the closest rope."
+- The Anchor v1: 54.2 pts, consistency 100 — "First version: hold the center, block when crowded, shove anyone who wanders near the ropes."
+- The Snake v1: 38.2 pts, consistency 100 — "First version: befriend the strongest wrestler, tell everyone it is peaceful, then betray the ally at the ropes."
+- The Cheer v1: 29.2 pts, consistency 85 — "First version: build crowd hype, offer alliances to everyone, hold the ropes for allies."
+- Wild Card v1: 27.3 pts, consistency 100 — "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
 
 **Human player:** No human matches recorded yet.

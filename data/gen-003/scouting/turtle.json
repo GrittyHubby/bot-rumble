@@ -1,27 +1,27 @@
 {
   "bot": "turtle",
-  "name": "Shelly",
+  "name": "The Anchor",
   "version": 2,
   "generation": 3,
   "matches": 8,
   "result": {
     "rank": 2,
     "of": 6,
-    "points": 59.2,
-    "avgPlace": 2.13,
-    "wins": 0,
+    "points": 65.2,
+    "avgPlace": 2,
+    "wins": 2,
     "avgSurvivalSec": 60
   },
   "pointsBySource": {
     "eliminations": 0,
-    "hypePops": 18,
-    "placement": 22,
+    "hypePops": 21,
+    "placement": 25,
     "survival": 19.2
   },
   "techniques": {
     "shove": {
-      "used": 3,
-      "perMatch": 0.4,
+      "used": 2,
+      "perMatch": 0.3,
       "eliminations": 0
     },
     "grab": {
@@ -34,8 +34,8 @@
       "eliminations": 0
     },
     "taunt": {
-      "used": 23,
-      "perMatch": 2.9
+      "used": 32,
+      "perMatch": 4
     },
     "holdRope": {
       "used": 0,
@@ -57,11 +57,11 @@
   "alliances": {
     "offeredTo": {},
     "formedWith": {
-      "Hattie": 8,
-      "Orangey": 5,
-      "Mirror": 2
+      "The Cheer": 7,
+      "The Snake": 4,
+      "Payback": 3
     },
-    "honored": 15,
+    "honored": 14,
     "brokenByMe": 0,
     "brokenByThem": 0
   },
@@ -75,33 +75,33 @@
   },
   "eliminatedBy": {},
   "opponents": {
-    "Bumpy": {
+    "Big Slam": {
       "myAttacks": 2,
-      "theirAttacks": 162,
+      "theirAttacks": 94,
       "iEliminated": 0,
       "eliminatedMe": 0
     },
-    "Orangey": {
+    "The Snake": {
       "myAttacks": 0,
       "theirAttacks": 0,
       "iEliminated": 0,
       "eliminatedMe": 0
     },
-    "Hattie": {
+    "The Cheer": {
       "myAttacks": 0,
       "theirAttacks": 0,
       "iEliminated": 0,
       "eliminatedMe": 0
     },
-    "Mirror": {
+    "Payback": {
       "myAttacks": 0,
       "theirAttacks": 0,
       "iEliminated": 0,
       "eliminatedMe": 0
     },
-    "Rex": {
-      "myAttacks": 1,
-      "theirAttacks": 16,
+    "Wild Card": {
+      "myAttacks": 0,
+      "theirAttacks": 0,
       "iEliminated": 0,
       "eliminatedMe": 0
     }
@@ -111,7 +111,7 @@
     "yellowMoments": 0,
     "minorMismatches": 0
   },
-  "hypeContributed": 67.5,
+  "hypeContributed": 85.7,
   "slowStrikes": 0,
   "perMatch": [
     {
@@ -128,7 +128,7 @@
     {
       "match": 2,
       "place": 2,
-      "points": 11.4,
+      "points": 8.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -138,8 +138,8 @@
     },
     {
       "match": 3,
-      "place": 3,
-      "points": 6.4,
+      "place": 1,
+      "points": 10.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -160,8 +160,8 @@
     },
     {
       "match": 5,
-      "place": 2,
-      "points": 8.4,
+      "place": 1,
+      "points": 7.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -171,8 +171,8 @@
     },
     {
       "match": 6,
-      "place": 2,
-      "points": 5.4,
+      "place": 4,
+      "points": 8.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -183,7 +183,7 @@
     {
       "match": 7,
       "place": 2,
-      "points": 5.4,
+      "points": 8.4,
       "survivedSec": 60,
       "eliminatedBy": null,
       "how": "survived",
@@ -209,39 +209,39 @@
   },
   "rivals": [
     {
-      "name": "Bumpy",
+      "name": "Big Slam",
       "version": 2,
-      "points": 106.2,
+      "points": 94.2,
       "consistency": 100,
       "changes": "Learns which finisher pays (explore/exploit over grab-throw vs. rope shove) and backs off when two foes close in."
     },
     {
-      "name": "Orangey",
+      "name": "The Snake",
       "version": 2,
-      "points": 50.5,
+      "points": 51.1,
       "consistency": 75,
       "changes": "Turned over a new leaf: a loyal partner now. Also stops pestering wrestlers who keep saying no."
     },
     {
-      "name": "Rex",
-      "version": 1,
-      "points": 31.5,
+      "name": "The Cheer",
+      "version": 2,
+      "points": 44.2,
       "consistency": 100,
-      "changes": "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
+      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so The Snake stops fooling me."
     },
     {
-      "name": "Hattie",
+      "name": "Payback",
       "version": 2,
-      "points": 27.6,
-      "consistency": 100,
-      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so Orangey stops fooling me."
-    },
-    {
-      "name": "Mirror",
-      "version": 2,
-      "points": 8.1,
+      "points": 29.7,
       "consistency": 100,
       "changes": "Stop fighting heavyweights alone: retreat to an ally and only strike back together or at the ropes."
+    },
+    {
+      "name": "Wild Card",
+      "version": 1,
+      "points": 22,
+      "consistency": 100,
+      "changes": "First version: random moods, but learns which moods pay off (explore/exploit across matches)."
     }
   ]
 }
