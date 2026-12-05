@@ -1,31 +1,39 @@
 // Human "Jump in" mode: engine on the main thread, bot strategies in a Web Worker, one round trip per tick.
+// Runs at a human pace (timeScale < 1), with a 3-2-1 countdown, a 5 s spawn grace period, and bot reaction delay.
 import { createMatch, stepMatch, buildView, toReplay, matchResult, FLAG, RULES, humanBody } from './engine.js';
 import { analyzeReplay } from './analysis.js';
-import { commentary, signalBubble } from './commentary.js';
-import { drawArena } from './render.js';
+import { commentary } from './commentary.js';
+import { drawArena, iconFor } from './render.js';
 import { LIMITS } from './runner.js';
+import { assistFor, makeAssist } from './humanmode.js';
 
 const TICK_BUDGET_MS = 250;   // if the worker has not answered within this, the bot being called is frozen → DQ
+const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 
-export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed, els, banner, renderScoreboard, onEnd }) {
+export function startLive({ gen, difficulty = 'rookie', practice = false, tutorial = null, lineup, memories, timeScale = 0.6, els, banner, splash, fit, renderScoreboard, onEnd }) {
   const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-  const entrants = [{ id: 'human', name: 'You', color: '#ffffff', difficulty, build: difficulty, version: null, human: true, body: humanBody(difficulty, gen) },
+  const cfg = tutorial ? { delay: 0, whiff: 0, iframes: 0, grace: 0 } : assistFor({ practice, gen, difficulty });
+  const assist = makeAssist(cfg, seed);
+  const entrants = [{ id: 'human', name: 'You', color: '#ffffff', difficulty, build: difficulty, version: null, human: true, body: humanBody(difficulty, gen), grace: cfg.grace },
     ...lineup.map(b => ({ id: b.id, name: b.name, color: b.color, build: b.build, version: b.version, house: b.house, author: b.author, model: b.model }))];
-  const m = createMatch({ seed, entrants, meta: { generation: gen, index: 0, of: 1, human: true } });
-  let worker = null, ready = false, waiting = false, seq = 0, sentAt = 0, lastCalling = null, pending = null;
-  let alive = new Set(lineup.map(b => b.id));
+  const m = createMatch({ seed, entrants, maxTicks: tutorial ? 20 * 600 : RULES.maxTicks, meta: { generation: gen, index: 0, of: 1, human: true, practice: !!practice } });
+  const remote = lineup.filter(b => !b.local);
+  const local = Object.fromEntries(lineup.filter(b => b.local).map(b => [b.id, b.local]));
+  let worker = null, ready = remote.length === 0, waiting = false, seq = 0, sentAt = 0, lastCalling = null, pending = null;
+  let alive = new Set(remote.map(b => b.id));
   const strikes = {};
-  let stopped = false;
+  let stopped = false, started = false;
   const input = { x: 0, y: 0, act: null, block: false, ally: false, keys: new Set() };
   const moves = { shove: 0, grab: 0, throw: 0, taunt: 0, block: 0, offer: 0 };
   let acceptedAlliance = false;
   let prev = null, acc = 0, lastTs = 0;
-  const tickMs = 1000 / RULES.tps / speed;
+  const tickMs = 1000 / RULES.tps / timeScale;
   const memSnapEvery = LIMITS.snapshotEvery;
   let lastMem = JSON.parse(JSON.stringify(memories || {}));
-  for (const b of lineup) m.memory[b.id].push({ t: 0, m: lastMem[b.id] || {} });
+  for (const b of remote) m.memory[b.id].push({ t: 0, m: lastMem[b.id] || {} });
 
   function spawnWorker() {
+    if (!remote.length) return;
     worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
     ready = false; waiting = false;
     worker.onmessage = e => {
@@ -40,7 +48,7 @@ export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed,
         for (const id of Object.keys(d.memories)) if (m.memory[id]) m.memory[id].push({ t: m.tick, m: d.memories[id] });
       }
     };
-    worker.postMessage({ type: 'liveInit', seed, lineup: lineup.filter(b => alive.has(b.id)), memories: lastMem });
+    worker.postMessage({ type: 'liveInit', seed, lineup: remote.filter(b => alive.has(b.id)), memories: lastMem });
   }
   function dq(id, why) {
     const w = m.byId[id]; if (!w || !w.alive) return;
@@ -50,16 +58,20 @@ export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed,
   }
   spawnWorker();
 
-  function requestActions() {
+  function botViews() {
     const views = {};
-    for (const id of alive) if (m.byId[id].alive) views[id] = buildView(m, id);
+    for (const id of alive) if (m.byId[id].alive) views[id] = assist.delayView(buildView(m, id));
+    return views;
+  }
+  function requestActions() {
+    if (!remote.length) { pending = {}; return; }
     seq++; waiting = true; sentAt = performance.now(); lastCalling = null;
-    worker.postMessage({ type: 'liveDecide', seq, views });
+    worker.postMessage({ type: 'liveDecide', seq, views: botViews() });
   }
 
   // ---- input
   const joy = els.joy, knob = els.knob;
-  let joyId = null, jc = null;
+  let joyId = null;
   const joyMove = (cx, cy) => {
     const r = joy.getBoundingClientRect(); const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
     let dx = cx - ox, dy = cy - oy; const max = r.width / 2; const l = Math.hypot(dx, dy);
@@ -75,8 +87,8 @@ export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed,
   const btnHandlers = [];
   for (const b of els.btns) {
     const a = b.dataset.a;
-    const down = e => { e.preventDefault(); b.classList.add('press'); if (a === 'block') input.block = true; else if (a === 'ally') input.ally = true; else input.act = a; };
-    const up = e => { b.classList.remove('press'); if (a === 'block') input.block = false; };
+    const down = e => { e.preventDefault(); b.classList.add('press'); buzz(8); if (a === 'block') input.block = true; else if (a === 'ally') input.ally = true; else input.act = a; };
+    const up = () => { b.classList.remove('press'); if (a === 'block') input.block = false; };
     b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
     btnHandlers.push([b, down, up]);
   }
@@ -119,46 +131,65 @@ export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed,
     return a;
   }
 
-  let evSeen = 0;
+  let evSeen = 0, offerSeen = 0;
   function tick() {
     const actions = pending || {}; pending = null;
+    for (const id of Object.keys(actions)) actions[id] = assist.filterAction(actions[id], m.tick);
+    for (const [id, fn] of Object.entries(local)) if (m.byId[id].alive) { const v = buildView(m, id); try { actions[id] = fn(v.self, v.world, m); } catch (e) { actions[id] = {}; } }
     actions.human = humanAction();
+    assist.record(m);
+    const ev0 = m.events.length;
     stepMatch(m, actions);
+    assist.noteEvents(m.events, ev0);
+    if (tutorial && tutorial.afterTick) tutorial.afterTick(m);
     if (m.tick % memSnapEvery === 0 && worker) worker.postMessage({ type: 'liveMemory', seq });
-    // ticker + banners
+    // feedback: toasts, splash, haptics
     const lines = [];
     for (; evSeen < m.events.length; evSeen++) {
       const e = m.events[evSeen];
-      const c = commentary(e, id => (m.byId[id] || {}).name || id);
-      if (c) { lines.push(c.text); if (c.banner) banner(c.banner, e.type === 'betrayal' && e.target === 'human'); }
+      if (tutorial && tutorial.onEvent) tutorial.onEvent(e, m);
+      if (e.type === 'elim') { splash(e, id => (m.byId[id] || {}).name || id); if (e.target === 'human') buzz([120, 60, 220]); else if (e.by === 'human') buzz([40, 30, 80]); }
+      if (e.target === 'human' && (e.type === 'shove' || (e.type === 'grab' && e.ok) || e.type === 'throw')) buzz(e.type === 'shove' ? 45 : 90);
+      if (e.by === 'human' && (e.type === 'shove' || (e.type === 'grab' && e.ok) || e.type === 'throw')) buzz(20);
+      const c = commentary(e, id => id === 'human' ? 'YOU' : (m.byId[id] || {}).name || id);
+      if (c) { lines.push(c.text); if (c.banner && e.type !== 'elim' && e.type !== 'end') banner(c.banner, e.type === 'betrayal' && e.target === 'human'); }
     }
     if (lines.length) { const t = els.ticker; t.innerHTML = lines.reverse().map(l => `<div>${l.replace(/</g, '&lt;')}</div>`).join('') + t.innerHTML; while (t.children.length > 6) t.lastChild.remove(); }
-    els.allyBtn.classList.toggle('pending', m.offers.some(o => o.to === 'human'));
+    const offers = m.offers.filter(o => o.to === 'human');
+    els.allyBtn.classList.toggle('pending', offers.length > 0);
+    if (offers.length > offerSeen) banner(`🤝 ${m.byId[offers[offers.length - 1].from].name} offers you an alliance — tap ALLY to accept`, false);
+    offerSeen = offers.length;
     const h = m.byId.human;
+    if (h.grace === 1) banner('🛡 Safe time over — the bots can see you now!', false);
     if (h.heldBy && !h._heldWarned) { h._heldWarned = true; banner('GRABBED! Wiggle the joystick to break free', true); }
     if (!h.heldBy) h._heldWarned = false;
-    if (m.over || !m.byId.human.alive && !m.over && fastForward()) finish(false);
+    if (tutorial) { if (tutorial.done) finish(true); return; }
+    if (m.over || !m.byId.human.alive) finish(false);
   }
-  // when the human is out, simulate the rest quickly so placement is fair
-  function fastForward() { return true; }
 
   function snapshot(alpha, time) {
+    const recent = {};
+    const R = id => (recent[id] = recent[id] || {});
+    for (let k = m.events.length - 1; k >= 0 && m.events[k].t > m.tick - 14; k--) { const e = m.events[k]; if (e.type === 'shove') R(e.by).shove = true; if (e.type === 'betrayal') R(e.by).betrayal = true; }
+    for (const s of m.signals) if (s.t > m.tick - 30 && !s.invalid) { if (s.type === 'offer') R(s.from).offer = true; if (s.type === 'accept') { R(s.from).ally = true; if (s.to) R(s.to).ally = true; } }
+    const icons = {};
     const ws = m.ws.map(w => {
       const p = prev && prev[w.id];
       const x = p ? p.x + (w.x - p.x) * alpha : w.x, y = p ? p.y + (w.y - p.y) * alpha : w.y;
       let f = 0; if (w.alive) f |= FLAG.alive; if (w.air > 0) f |= FLAG.air; if (w.block) f |= FLAG.block; if (w.stun > 0) f |= FLAG.stun; if (w.taunting > 0) f |= FLAG.taunt; if (w.ropeHold > 0) f |= FLAG.rope; if (w.ropeSave > 0) f |= FLAG.save; if (w.heldBy) f |= FLAG.held;
       const fade = !w.alive && w.elimTick != null && m.tick - w.elimTick < 30 && w.elimHow !== 'dq' ? 1 - (m.tick - w.elimTick) / 30 : 0;
-      return { id: w.id, name: w.name, color: w.color, version: w.human ? null : w.version, human: w.human, house: !!w.house, author: w.author || '', model: w.model || '', x, y, facing: w.facing, stamina: w.stamina, flags: f, holding: w.holding ? m.byId[w.holding].idx + 1 : 0, points: w.points, alive: w.alive, fade };
+      const o = { id: w.id, name: w.name, color: w.color, version: w.human ? null : w.version, human: w.human, house: !!w.house, author: w.author || '', model: w.model || '', x, y, facing: w.facing, stamina: w.stamina, flags: f, holding: w.holding ? m.byId[w.holding].idx + 1 : 0, points: w.points, alive: w.alive, fade };
+      icons[w.id] = w.human ? '' : iconFor(o, recent[w.id]);
+      return o;
     });
-    const bubbles = m.signals.filter(s => s.t > m.tick - 40 && !s.invalid).map(s => ({ id: s.from, text: signalBubble(s), kind: 'speech' }));
-    return { half: RULES.half, radius: RULES.radius, time, hype: m.hype, hypePop: RULES.hypePop, wrestlers: ws, bubbles, thoughts: null, yellow: new Set(), selected: 'human' };
+    return { half: RULES.half, radius: RULES.radius, time, hype: m.hype, hypePop: RULES.hypePop, wrestlers: ws, bubbles: [], thoughts: null, yellow: new Set(), icons, grace: m.byId.human.grace / RULES.tps, selected: null };
   }
 
   function frame(ts) {
     if (stopped) return;
     requestAnimationFrame(frame);
     const dt = Math.min(100, ts - (lastTs || ts)); lastTs = ts;
-    if (ready && !m.over) {
+    if (started && ready && !m.over) {
       acc += dt;
       if (!waiting && !pending && acc >= tickMs * 0.5) requestActions();
       if (waiting && performance.now() - sentAt > TICK_BUDGET_MS) {
@@ -169,19 +200,38 @@ export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed,
       while (pending && acc >= tickMs) {
         prev = Object.fromEntries(m.ws.map(w => [w.id, { x: w.x, y: w.y }]));
         acc -= tickMs; tick(); if (stopped) return;
+        if (!pending && acc >= tickMs && !remote.length) requestActions();
       }
       if (acc > tickMs * 3) acc = tickMs * 3;
     }
     const snap = snapshot(Math.min(1, acc / tickMs), ts / 1000);
-    drawArena(els.canvas, snap);
+    drawArena(els.canvas, snap, fit());
     els.clock.textContent = `${Math.floor(m.tick / RULES.tps / 60)}:${String(Math.floor(m.tick / RULES.tps % 60)).padStart(2, '0')}`;
     els.hypeFill.style.width = Math.min(100, m.hype / RULES.hypePop * 100) + '%'; els.hypeNum.textContent = Math.round(m.hype);
     renderScoreboard(snap.wrestlers);
   }
   requestAnimationFrame(frame);
 
+  // 3-2-1 countdown (skipped in the tutorial)
+  const cd = els.countdown;
+  if (tutorial) started = true;
+  else {
+    const steps = ['3', '2', '1', 'GO!'];
+    const sub = cfg.grace ? 'You are the white wrestler with the arrow. 5 safe seconds to get to the middle.' : '';
+    let k = 0; cd.classList.remove('hidden');
+    const next = () => {
+      if (stopped) { cd.classList.add('hidden'); return; }
+      if (k >= steps.length) { cd.classList.add('hidden'); started = true; return; }
+      cd.innerHTML = `<div class="n">${steps[k]}</div>${sub ? `<div class="s">${sub}</div>` : ''}`; k++;
+      buzz(k === steps.length ? 60 : 15);
+      setTimeout(next, k === steps.length ? 450 : 750);
+    };
+    next();
+  }
+
   function cleanup() {
     stopped = true; if (worker) worker.terminate();
+    cd.classList.add('hidden');
     joy.removeEventListener('pointerdown', onJoyDown); joy.removeEventListener('pointermove', onJoyMove); joy.removeEventListener('pointerup', onJoyUp); joy.removeEventListener('pointercancel', onJoyUp);
     for (const [b, d, u] of btnHandlers) { b.removeEventListener('pointerdown', d); b.removeEventListener('pointerup', u); b.removeEventListener('pointerleave', u); b.removeEventListener('pointercancel', u); }
     window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
@@ -189,7 +239,10 @@ export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed,
 
   async function finish(quit) {
     if (stopped) return;
+    if (tutorial) { cleanup(); onEnd(null, { tutorial: true, completed: !!tutorial.done }); return; }
     if (quit && m.tick < 40) { cleanup(); onEnd(null); return; }
+    // let the human see their elimination splash for a moment
+    if (!quit) { stopped = true; await new Promise(r => setTimeout(r, 1100)); }
     // Human is out (or quit): let the bots finish the match off-screen so placement is meaningful
     if (!m.over) {
       if (quit) { const h = m.byId.human; if (h.alive) { h.alive = false; h.elimTick = m.tick; h.elimHow = 'quit'; m.events.push({ t: m.tick, type: 'elim', by: null, target: 'human', how: 'quit' }); } }
@@ -197,13 +250,13 @@ export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed,
       banner('Finishing the match…');
       let guard = 0;
       while (!m.over && guard++ < 3000) {
-        const acts = await new Promise(res => {
-          const views = {}; for (const id of alive) if (m.byId[id].alive) views[id] = buildView(m, id);
+        const acts = remote.length ? await new Promise(res => {
+          const views = botViews();
           const my = ++seq; const t = setTimeout(() => res({}), TICK_BUDGET_MS);
           const h = e => { if (e.data.type === 'actions' && e.data.seq === my) { clearTimeout(t); worker.removeEventListener('message', h); res(e.data.actions); } };
           worker.addEventListener('message', h);
           worker.postMessage({ type: 'liveDecide', seq: my, views });
-        });
+        }) : {};
         stepMatch(m, acts);
       }
     }
@@ -213,7 +266,7 @@ export function startLive({ gen, difficulty = 'rookie', lineup, memories, speed,
     const r = matchResult(m, 'human');
     const id = 'h' + Date.now().toString(36);
     const record = {
-      id, date: new Date().toISOString(), generation: gen, opponents: lineup.map(b => b.id), versions: Object.fromEntries(lineup.map(b => [b.id, b.version])),
+      id, date: new Date().toISOString(), generation: practice ? 0 : gen, mode: practice ? 'practice' : 'rumble', pace: timeScale, opponents: lineup.map(b => b.id), versions: Object.fromEntries(lineup.map(b => [b.id, b.version])),
       placement: r.place, of: r.of, points: r.points, survivalSec: +(r.survivedTicks / RULES.tps).toFixed(1), eliminated: r.eliminations.map(e => e.target),
       eliminatedBy: r.eliminatedBy, how: r.how, difficulty, betrayedBy: r.betrayedBy, betrayed: r.betrayed, acceptedAlliance, moves, placements: r.placements.map(p => p.id), seed,
     };

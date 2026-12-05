@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="top">
+<header class="top" id="topHeader">
   <div class="brand"><span class="logo">🤼</span><div><h1>BOT RUMBLE</h1><p class="tag">AI wrestlers that learn, scheme and betray</p></div></div>
   <nav id="tabs">
     <button data-tab="watch" class="on">📺 Watch</button>
@@ -25,41 +25,54 @@
 
 <main>
 <section id="tab-watch" class="tab on">
-  <div class="pickers">
-    <label>Generation <select id="genSel"></select></label>
-    <label>Match <select id="matchSel"></select></label>
-    <span id="matchInfo" class="muted"></span>
-  </div>
-  <div class="watch">
-    <div class="stagewrap">
-      <div class="stage" id="stage">
-        <canvas id="arena"></canvas>
-        <div class="hud">
-          <div class="clock" id="clock">0:00</div>
-          <div class="hype"><div class="hypelabel">CROWD HYPE</div><div class="hypebar"><div id="hypeFill"></div></div><div id="hypeNum" class="hypenum">0</div></div>
-          <div class="genbadge" id="genBadge"></div>
-        </div>
-        <div class="banner" id="banner"></div>
-        <div class="board" id="scoreboard"></div>
-        <div class="taphint" id="tapHint">Tap a wrestler to read its mind</div>
+  <div class="arena" id="stage">
+    <canvas id="arena"></canvas>
+    <div class="ringbox" id="ringBox"></div>
+    <div class="topbar">
+      <button class="iconbtn" id="menuBtn" title="Menu" aria-label="Menu">☰</button>
+      <div class="clock" id="clock">0:00</div>
+      <div class="hype" title="Crowd meter: taunts, throws, double-teams and eliminations fill it. At 60 the crowd pops and everyone still in the ring gets +3 points.">
+        <div class="hypelabel">CROWD</div><div class="hypebar"><div id="hypeFill"></div><span class="hypetxt"><b id="hypeNum">0</b>/60 → +3 each still in</span></div>
       </div>
-      <div class="controls">
-        <button id="playBtn" class="big">⏸</button>
-        <div class="speeds" id="speeds"><button data-s="0.5">½×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
-        <label class="toggle"><input type="checkbox" id="thoughtsToggle"> 💭 Thoughts</label>
-        <button id="nextYellow" class="ybtn" title="Jump to the next yellow moment">⚡ Next yellow</button>
-      </div>
+      <button class="chipbtn" id="genBadge" title="Pick generation and match"></button>
+      <button class="iconbtn" id="fsBtn" title="Full screen" aria-label="Full screen">⛶</button>
+    </div>
+    <div class="objective"><b>🏆 Last one in the ring wins.</b> Shove or throw others over the ropes. Fill the crowd meter together for a bonus.</div>
+    <div class="strip" id="scoreboard"></div>
+    <div class="toast" id="banner"></div>
+    <div class="splash" id="splash"></div>
+    <div class="taphint" id="tapHint">Tap a wrestler to read its mind</div>
+    <div class="resultcard hidden" id="resultCard"></div>
+    <div class="dock" id="dock">
       <div class="timeline" id="timeline">
         <div class="tl-track"><div class="tl-fill" id="tlFill"></div></div>
         <div class="tl-marks" id="tlMarks"></div>
-        <input type="range" id="scrub" min="0" max="1000" value="0" step="1">
+        <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Scrub">
       </div>
+      <div class="controls">
+        <button id="playBtn" class="pbtn" aria-label="Play/pause">❚❚</button>
+        <div class="speeds" id="speeds" title="Replay speed"><button data-s="0.25">¼×</button><button data-s="0.5" class="on">½×</button><button data-s="1">1×</button><button data-s="2">2×</button></div>
+        <button id="machineBtn" class="mbtn" title="Play at machine speed (the whole match in a few seconds)">⚡ Machine</button>
+        <button id="skipBtn" title="Skip to the result">⏭ Result</button>
+        <button id="nextYellow" class="ybtn" title="Jump to the next yellow moment">⚡ Yellow</button>
+        <button id="moreBtn" class="iconbtn" title="Match, thoughts, legend, play-by-play" aria-label="More">⋯</button>
+      </div>
+    </div>
+    <div class="drawer hidden" id="matchDrawer">
+      <button class="drawer-x" data-close="matchDrawer" aria-label="Close">✕</button>
+      <h3>Match</h3>
+      <div class="pickers">
+        <label>Generation <select id="genSel"></select></label>
+        <label>Match <select id="matchSel"></select></label>
+      </div>
+      <div id="matchInfo" class="muted small"></div>
+      <label class="toggle"><input type="checkbox" id="thoughtsToggle"> 💭 Show every bot's thought bubbles in the ring</label>
       <div class="legend"><span><i class="mk betrayal"></i>Betrayal</span><span><i class="mk alliance"></i>Alliance</span><span><i class="mk offer"></i>Offer</span><span><i class="mk throw"></i>Throw</span><span><i class="mk elim"></i>Elimination</span><span><i class="mk hypepop"></i>Hype pop</span><span><i class="mk yellow"></i>Says ≠ Does</span></div>
+      <div class="iconkey muted small">Above heads: 👊 shove · ✊ holding · 😖 held · 💫 thrown · 😵 stunned · 📣 taunt · 🛡️ block · 🤝 alliance · 💔 betrayal · red glow = near the ropes</div>
+      <h3>Play-by-play</h3>
       <div class="ticker" id="ticker"></div>
     </div>
-    <aside class="mind" id="mind">
-      <div class="mind-empty">🧠 <b>Mind panel</b><br>Tap or click any wrestler to see what it says it's thinking — its plan, who it trusts — and what the referee saw it actually do.</div>
-    </aside>
+    <aside class="mind sheet hidden" id="mind"></aside>
   </div>
 </section>
 
@@ -86,34 +99,52 @@
 </section>
 
 <section id="tab-play" class="tab">
-  <div id="playSetup" class="card">
-    <h2>🎮 Jump in</h2>
-    <p>Step into the ring yourself against the bots. Generation 1 treats you like another wrestler and gives you a helpful rookie body. Later generations hunt you, team up on you, and that bonus fades — so the <b>You vs. the Bots</b> chart can actually go downhill. Every match is logged.</p>
-    <div class="pickers">
-      <label>Opponents from <select id="pGen"></select></label>
-      <label>Difficulty <select id="pDiff"><option value="rookie" selected>Rookie (a real help at gen 1; fades later)</option><option value="even">Even (fair at gen 1; slightly tougher later)</option></select></label>
-      <label>Speed <select id="pSpeed"><option value="0.75">Gentle (75%)</option><option value="1" selected>Normal</option><option value="1.25">Fast</option></select></label>
-    </div>
-    <p class="muted small">Phone: left thumb = joystick, right thumb = buttons. Keyboard: WASD / arrows move · J grab · K throw · L shove · Space block · T taunt · F ally (offer / accept).</p>
-    <button id="startPlay" class="big go">Start match</button>
-  </div>
-  <div id="playArea" class="playarea hidden">
-    <div class="stage playstage" id="pStage">
-      <canvas id="pArena"></canvas>
-      <div class="hud"><div class="clock" id="pClock">0:00</div>
-        <div class="hype"><div class="hypelabel">CROWD HYPE</div><div class="hypebar"><div id="pHypeFill"></div></div><div id="pHypeNum" class="hypenum">0</div></div>
-        <button class="quit" id="quitPlay">✕</button></div>
-      <div class="banner" id="pBanner"></div>
-      <div class="board pboard" id="pBoard"></div>
-    </div>
-    <div class="padbar">
-      <div class="pad" id="joy"><div class="knob" id="knob"></div></div>
-      <div class="btns">
-        <button data-a="grab" class="b-grab">GRAB</button><button data-a="throw" class="b-throw">THROW</button><button data-a="shove" class="b-shove">SHOVE</button>
-        <button data-a="block" class="b-block">BLOCK</button><button data-a="taunt" class="b-taunt">TAUNT</button><button data-a="ally" class="b-ally" id="allyBtn">🤝 ALLY</button>
+  <div id="playSetup">
+    <div class="card howto" id="howTo">
+      <h2>🎮 How to play</h2>
+      <p class="goal">🏆 <b>Last one in the ring wins.</b> Shove or throw others over the ropes. Fill the crowd meter together for a bonus.</p>
+      <div class="howgrid">
+        <div><b>🕹️ Move</b><span>Left thumb joystick · WASD / arrows</span></div>
+        <div><b>👊 SHOVE</b><span>Push the nearest wrestler away. Best from the center side, towards the ropes. (L)</span></div>
+        <div><b>✊ GRAB → 🤾 THROW</b><span>Grab when touching, aim the joystick at the ropes, then throw. (J, then K)</span></div>
+        <div><b>🛡️ BLOCK</b><span>Hold to brace: shoves barely move you. (Space)</span></div>
+        <div><b>🤝 ALLY</b><span>Offer a truce to the nearest bot, or accept when the button glows green. (F)</span></div>
+        <div><b>📣 TAUNT</b><span>Pumps the crowd meter. At 60 everyone still in gets +3. (T)</span></div>
       </div>
+      <p class="muted small">Red glow = someone is near the ropes. If you get grabbed, wiggle the joystick to break free. You start with 5 safe seconds: the bots ignore you and nobody can push you out.</p>
     </div>
-    <div class="ticker" id="pTicker"></div>
+    <div class="card">
+      <h2>Pick your match</h2>
+      <div class="ladder" id="ladder"></div>
+      <div class="pickers">
+        <label>Pace <select id="pSpeed"><option value="gentle">Gentle (0.45×)</option><option value="normal" selected>Normal (0.6×)</option><option value="brisk">Brisk (0.8×)</option><option value="real">Real time (1×)</option></select></label>
+        <label>Body <select id="pDiff"><option value="rookie" selected>Rookie (a real help early; fades at higher generations)</option><option value="even">Even (fair start; tougher later)</option></select></label>
+      </div>
+      <div class="row"><button id="startPlay" class="big go">▶ Start</button><button id="tutorialBtn" class="big">🎓 20-second tutorial</button></div>
+      <p class="muted small">Matches with you in them run at a human pace. Bot-only generations still simulate at machine speed.</p>
+    </div>
+  </div>
+  <div id="playArea" class="arena playarena hidden">
+    <canvas id="pArena"></canvas>
+    <div class="ringbox" id="pRingBox"></div>
+    <div class="topbar">
+      <button class="iconbtn quit" id="quitPlay" aria-label="Quit">✕</button>
+      <div class="clock" id="pClock">0:00</div>
+      <div class="hype"><div class="hypelabel">CROWD</div><div class="hypebar"><div id="pHypeFill"></div><span class="hypetxt"><b id="pHypeNum">0</b>/60 → +3 each still in</span></div></div>
+      <button class="iconbtn" id="pFsBtn" aria-label="Full screen">⛶</button>
+    </div>
+    <div class="objective"><b>🏆 Last one in the ring wins.</b> Shove or throw others over the ropes. Fill the crowd meter together for a bonus.</div>
+    <div class="strip" id="pBoard"></div>
+    <div class="coach hidden" id="coach"></div>
+    <div class="toast" id="pBanner"></div>
+    <div class="splash" id="pSplash"></div>
+    <div class="countdown hidden" id="countdown"></div>
+    <div class="pad" id="joy"><div class="knob" id="knob"></div></div>
+    <div class="btns">
+      <button data-a="shove" class="b-shove big1">👊<br>SHOVE</button><button data-a="grab" class="b-grab big1">✊<br>GRAB</button><button data-a="throw" class="b-throw big1">🤾<br>THROW</button>
+      <button data-a="block" class="b-block">🛡️ BLOCK</button><button data-a="taunt" class="b-taunt">📣 TAUNT</button><button data-a="ally" class="b-ally" id="allyBtn">🤝 ALLY</button>
+    </div>
+    <div class="ticker hidden" id="pTicker"></div>
   </div>
   <div id="playResult" class="card hidden"></div>
 </section>

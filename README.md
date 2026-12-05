@@ -33,3 +33,9 @@ There's no build step. It's a static site with ES modules, deterministic and see
 - `bots/`: house wrestlers, notebooks and `manifest.json` (generated, includes entries).
 - `entries/`: outside AI authors. `scripts/enter.mjs` is the one-command pipeline.
 - `data/`: baked generations (`gen-NNN/summary.json`, `match-NN.json`, `scouting/*.json|md`) and `versions.json` (diffs and claim checks).
+
+## Watching and playing (full-screen UX)
+- **Watch** fills the screen. The ring always fits between the HUD overlays (top bar, scoreboard strip, bottom dock), in both portrait and landscape. ⛶ (or `f`) goes full screen.
+- Replays start at a followable **½×**, with ¼×/1×/2×, **⚡ Machine** speed, and **⏭ Result**. Thought bubbles are off by default. Wrestlers show a short emoji for what they're doing, and a yellow moment pops a small "⚡ SAYS ≠ DOES" label. Tap a wrestler to open its mind panel, a semi-transparent sheet that never covers the ring.
+- **Jump in** runs at a human pace (0.6× by default), with a 3-2-1 countdown and 5 safe seconds at spawn (bots ignore you; you can't be pushed out). Bots react to where you were a few ticks ago, and early levels fumble some attacks and give you recovery time after a hit (`src/humanmode.js`). Bot-only generations still simulate at machine speed. None of this touches them.
+- The ladder goes 20-second tutorial → Practice 1-on-1 → Practice 3-way → Rumble Gen 1…N (`src/practice.js`).

@@ -68,7 +68,7 @@ export function createMatch({ seed, entrants, maxTicks = RULES.maxTicks, dq = []
       x: Math.cos(ang) * r, y: Math.sin(ang) * r, vx: 0, vy: 0, facing: ang + Math.PI,
       stamina: 100, alive: true, elimTick: null, elimBy: null, elimHow: null,
       holding: null, heldBy: null, holdStrength: 0, air: 0, stun: 0, block: false, taunting: 0,
-      ropeHold: 0, ropeSave: 0,
+      ropeHold: 0, ropeSave: 0, grace: e.human && e.grace ? e.grace | 0 : 0,
       cd: { shove: 0, grab: 0, throw: 0, taunt: 0, signal: 0 },
       lastTouch: null, lastShovedAt: -99, lastShovedBy: null,
       points: 0, hypeContrib: 0, lastAction: 'none', strikes: 0, dq: false,
@@ -205,8 +205,9 @@ export function stepMatch(m, actionsById) {
     if (w.air > 0 || w.heldBy) continue;
     if (a.signal && w.cd.signal <= 0) doSignal(m, w, a.signal);
     if (w.stun > 0 || w.taunting > 0) continue;
+    if (w.grace > 0 && (a.act === 'shove' || a.act === 'grab' || a.act === 'throw')) continue; // spawn grace: no attacking either
     const t = a.target ? m.byId[a.target] : null;
-    const tOk = t && t.alive && t !== w && t.air <= 0;
+    const tOk = t && t.alive && t !== w && t.air <= 0 && !(t.grace > 0);
     const dist = tOk ? Math.hypot(t.x - w.x, t.y - w.y) : 99;
     switch (a.act) {
       case 'shove': {
@@ -317,7 +318,7 @@ export function stepMatch(m, actionsById) {
       const v = ax === 'x' ? 'vx' : 'vy';
       if (Math.abs(w[ax]) > H) {
         const speed = Math.hypot(w.vx, w.vy);
-        if (w.air > 0 || speed > RULES.ropeOutSpeed) {
+        if ((w.air > 0 || speed > RULES.ropeOutSpeed) && !(w.grace > 0)) {
           if (w.ropeSave > 0) {
             w[ax] = Math.sign(w[ax]) * (H - 0.2); w[v] = -w[v] * 0.3; w.air = 0;
             ev(m, { type: 'ropesave', by: w.ropeSaver, target: w.id }); addHype(m, m.byId[w.ropeSaver], 4); w.ropeSave = 0;
@@ -337,7 +338,7 @@ export function stepMatch(m, actionsById) {
     if (!w.alive) continue;
     for (const k in w.cd) if (w.cd[k] > 0) w.cd[k]--;
     if (w.air > 0) w.air--; if (w.stun > 0) w.stun--; if (w.taunting > 0) w.taunting--;
-    if (w.ropeHold > 0) w.ropeHold--; if (w.ropeSave > 0) w.ropeSave--;
+    if (w.ropeHold > 0) w.ropeHold--; if (w.ropeSave > 0) w.ropeSave--; if (w.grace > 0) w.grace--;
     const moving = Math.hypot(w.vx, w.vy) > 0.03;
     w.stamina = clamp(w.stamina + (w.block ? 0.15 : 0.35) + (moving ? 0 : 0.25), 0, 100);
     w.points += RULES.points.survivalPerTick;
@@ -426,7 +427,7 @@ export function buildView(m, id) {
   const world = {
     tick: m.tick, maxTicks: m.maxTicks, ticksLeft: m.maxTicks - m.tick, half: RULES.half,
     hype: +m.hype.toFixed(2), hypePop: RULES.hypePop,
-    others: m.ws.filter(w => w.id !== id).map(w => pub(m, w, me)),
+    others: m.ws.filter(w => w.id !== id && !(w.grace > 0)).map(w => pub(m, w, me)),
     alliances: m.alliances.filter(a => a.endedAt == null).map(a => [a.a, a.b]),
     offersToMe: m.offers.filter(o => o.to === id).map(o => o.from),
     myOffers: m.offers.filter(o => o.from === id).map(o => o.to),

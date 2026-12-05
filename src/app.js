@@ -1,10 +1,11 @@
-import { drawArena } from './render.js';
+import { drawArena, iconFor, shortName } from './render.js';
 import { lineChart, stackedBars } from './charts.js';
 import { idb, humanLog } from './store.js';
 import { analyzeReplay, keyMoments, summarizeGeneration, scoutingReport, TECHNIQUES } from './analysis.js';
 import { commentary, signalBubble } from './commentary.js';
 import { FLAG } from './engine.js';
 import { startLive } from './live.js';
+import { practiceLineup } from './practice.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -50,6 +51,29 @@ async function getReplay(gen, i) {
 }
 
 // ---------------------------------------------------------------- tabs
+function setArenaMode() {
+  const watch = $('#tab-watch').classList.contains('on');
+  const playing = $('#tab-play').classList.contains('on') && !$('#playArea').classList.contains('hidden');
+  document.body.classList.toggle('arena-on', watch || playing);
+}
+// ring must fit inside the .ringbox element (CSS decides where it is per orientation), in canvas CSS px
+function fitRect(boxSel, canvas, stripSel) {
+  const b = $(boxSel), c = canvas.getBoundingClientRect(); if (!b) return null;
+  const r = b.getBoundingClientRect();
+  let top = r.top;
+  // portrait: if the scoreboard strip wraps onto extra rows, push the ring down instead of covering it
+  const st = stripSel && $(stripSel);
+  if (st && innerHeight > innerWidth) { const sb = st.getBoundingClientRect(); if (sb.height && sb.bottom + 4 > top) top = sb.bottom + 4; }
+  return { x: r.left - c.left, y: top - c.top, w: r.width, h: r.bottom - top };
+}
+function toggleFullscreen() {
+  const d = document;
+  if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  else { const el = d.documentElement; const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) f.call(el).catch?.(() => {}); }
+}
+function tryFullscreenOnPhone() {
+  if (window.matchMedia('(pointer: coarse)').matches && !document.fullscreenElement) { const el = document.documentElement; const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) try { const r = f.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+}
 function showTab(name) {
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   $$('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + name));
@@ -61,12 +85,14 @@ function showTab(name) {
   if (name === 'play') renderPlaySetup();
   if (name === 'about') renderAbout();
   if (name !== 'watch') P.playing = false;
+  document.body.classList.remove('nav-open');
+  setArenaMode();
   history.replaceState(null, '', '#' + name);
   window.scrollTo({ top: 0 });
 }
 
 // ---------------------------------------------------------------- replay player
-const P = { rep: null, an: null, moments: [], t: 0, playing: false, speed: 1, selected: null, thoughts: false, last: 0, evIdx: 0, prevT: 0, label: '', binge: null, memOpen: false, mindKey: '' };
+const P = { rep: null, an: null, moments: [], t: 0, playing: false, speed: 0.5, machine: false, shownResult: false, selected: null, thoughts: false, last: 0, evIdx: 0, prevT: 0, label: '', binge: null, memOpen: false, mindKey: '' };
 const arena = () => $('#arena');
 let lastCam = null;
 
@@ -94,7 +120,7 @@ async function openMatch(genN, i, opts = {}) {
     rep = rec.replay; label = `Your match · ${new Date(rec.date).toLocaleString()}`;
   } else {
     const g = genBy(genN); rep = await getReplay(g, +i);
-    label = `Gen ${g.n} · Match ${+i + 1} of ${g.summary.matches.length}`;
+    label = innerWidth < 520 ? `Gen ${g.n} · M${+i + 1}/${g.summary.matches.length}` : `Gen ${g.n} · Match ${+i + 1} of ${g.summary.matches.length}`;
   }
   if (!rep.analysis) rep.analysis = analyzeReplay(rep);
   P.rep = rep; P.an = rep.analysis; P.moments = keyMoments(rep, P.an); P.label = label;
@@ -102,7 +128,8 @@ async function openMatch(genN, i, opts = {}) {
   P.selected = opts.select || (P.selected && rep.wrestlers.some(w => w.id === P.selected) ? P.selected : null);
   P.playing = opts.play !== false;
   $('#genSel').value = String(genN); fillMatchSelect(); $('#matchSel').value = String(i);
-  $('#genBadge').textContent = label;
+  $('#genBadge').textContent = label + ' ▾';
+  P.shownResult = false; $('#resultCard').classList.add('hidden');
   const winner = rep.result[0];
   $('#matchInfo').textContent = `${(rep.duration / rep.tps).toFixed(0)}s · ${P.an.contradictions.filter(c => c.yellow).length} yellow · seed ${rep.seed}` + (winner ? ` · winner ${botMeta(winner.id).name === winner.id ? winner.id : rep.wrestlers.find(w => w.id === winner.id).name}` : '');
   renderTimeline(); renderTicker(true); renderMind(true);
@@ -161,18 +188,24 @@ function statedAt(rep, id, t) {
   return st;
 }
 
+function eventIndexAt(rep, t) { let lo = 0, hi = rep.events.length - 1, ans = -1; while (lo <= hi) { const mid = (lo + hi) >> 1; if (rep.events[mid].t <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
 function frameSnapshot(time) {
   const rep = P.rep, t = P.t;
   const { ws, hype } = interp(rep, t);
   const bubbles = [];
-  for (const s of rep.signals) if (s.t <= t && s.t > t - 40 && !s.invalid) { const txt = signalBubble(s); if (txt) bubbles.push({ id: s.from, text: txt, kind: 'speech' }); }
+  const recent = {};
+  const R = id => (recent[id] = recent[id] || {});
+  for (const s of rep.signals) if (s.t <= t && s.t > t - 30 && !s.invalid) {
+    if (s.type === 'offer') R(s.from).offer = true; else if (s.type === 'accept') { R(s.from).ally = true; if (s.to) R(s.to).ally = true; }
+    if (P.thoughts) { const txt = signalBubble(s); if (txt) bubbles.push({ id: s.from, text: txt, kind: 'speech' }); }
+  }
+  for (let k = eventIndexAt(rep, t); k >= 0 && rep.events[k].t > t - 14; k--) { const e = rep.events[k]; if (e.type === 'shove') R(e.by).shove = true; if (e.type === 'betrayal') R(e.by).betrayal = true; }
+  const icons = {}; for (const w of ws) icons[w.id] = iconFor(w, recent[w.id]);
   const yellow = new Set();
   for (const c of P.an.contradictions) if (c.yellow && c.t <= t && t < c.t + 50) { yellow.add(c.bot); }
-  for (const c of P.an.contradictions) if (c.yellow && c.t <= t && t < c.t + 50 && c.bot !== P.selected) bubbles.push({ id: c.bot, text: `SAID: ${c.said} · DID: ${c.did}`, kind: 'yellow' });
   let thoughts = null;
   if (P.thoughts) { thoughts = {}; for (const w of rep.wrestlers) if (!w.human) thoughts[w.id] = statedAt(rep, w.id, t).th; }
-  else if (P.selected) { const st = statedAt(rep, P.selected, t); thoughts = { [P.selected]: st.th }; }
-  return { half: rep.half, radius: rep.radius, time, hype, hypePop: 60, wrestlers: ws, bubbles, thoughts, yellow, selected: P.selected };
+  return { half: rep.half, radius: rep.radius, time, hype, hypePop: 60, wrestlers: ws, bubbles, thoughts, yellow, ylabels: [...yellow], icons, selected: P.selected };
 }
 
 function loop(ts) {
@@ -180,12 +213,13 @@ function loop(ts) {
   const dt = Math.min(0.1, (ts - (P.last || ts)) / 1000); P.last = ts;
   if (!P.rep || !$('#tab-watch').classList.contains('on')) return;
   if (P.playing) {
-    P.t += dt * P.rep.tps * P.speed;
+    P.t += dt * P.rep.tps * (P.machine ? 16 : P.speed);
     if (P.binge && P.t >= P.binge.until) { nextBinge(); }
     if (P.t >= P.rep.duration) { P.t = P.rep.duration; P.playing = false; updatePlayBtn(); }
   }
+  if (P.t >= P.rep.duration && !P.shownResult && !P.binge) showResultCard();
   const snap = frameSnapshot(ts / 1000);
-  lastCam = drawArena(arena(), snap);
+  lastCam = drawArena(arena(), snap, fitRect('#ringBox', arena(), '#scoreboard'));
   // HUD
   $('#clock').textContent = fmtT(P.t, P.rep.tps);
   $('#hypeFill').style.width = Math.min(100, snap.hype / 60 * 100) + '%';
@@ -196,8 +230,12 @@ function loop(ts) {
   renderScoreboard(snap.wrestlers);
   // banners for events crossed while playing
   if (P.t > P.prevT) {
-    for (const e of P.rep.events) if (e.t > P.prevT && e.t <= P.t) { const c = commentary(e, wName); if (c && c.banner) showBanner('#banner', c.banner, false); }
-    for (const c of P.an.contradictions) if (c.yellow && c.t > P.prevT && c.t <= P.t) showBanner('#banner', `⚡ ${wName(c.bot)} — SAID: ${c.said} · DID: ${c.did}`, true);
+    const quick = P.machine || P.t - P.prevT > 30;
+    for (const e of P.rep.events) if (e.t > P.prevT && e.t <= P.t) {
+      if (e.type === 'elim' && !quick) showSplash('#splash', e, wName, P.rep);
+      else if (e.type !== 'elim' && e.type !== 'end' && !quick) { const c = commentary(e, wName); if (c && c.banner) showBanner('#banner', c.banner, false); }
+    }
+    if (!quick) for (const c of P.an.contradictions) if (c.yellow && c.t > P.prevT && c.t <= P.t) showBanner('#banner', `⚡ ${shortName(wName(c.bot))}: says ≠ does — tap for details`, true, c.bot);
   }
   P.prevT = P.t;
   renderTicker(false);
@@ -205,14 +243,41 @@ function loop(ts) {
 }
 
 let bannerTimer = {};
-function showBanner(sel, text, yellow) {
+function showBanner(sel, text, yellow, bot) {
   const b = $(sel); b.textContent = text; b.classList.toggle('yellow', !!yellow); b.classList.add('show');
+  b.style.pointerEvents = bot ? 'auto' : 'none';
+  b.onclick = bot ? () => { P.selected = bot; renderMind(true); } : null;
   clearTimeout(bannerTimer[sel]); bannerTimer[sel] = setTimeout(() => b.classList.remove('show'), yellow ? 2600 : 1700);
 }
-
+let splashTimer = {};
+function showSplash(sel, e, nm, rep, opts = {}) {
+  const el = $(sel); if (!el) return;
+  const you = e.target === 'human';
+  const name = you ? "YOU'RE" : nm(e.target).toUpperCase() + ' IS';
+  const how = e.how === 'thrown' ? 'thrown out' : e.how === 'quit' ? 'quit' : 'pushed out';
+  el.className = 'splash show' + (you ? ' you' : '');
+  el.innerHTML = `<div class="big">${esc(name)} OUT!</div><div class="sub">${esc(how)}${e.by ? ' by ' + esc(e.by === 'human' ? 'YOU' : nm(e.by)) : ''}</div>`;
+  clearTimeout(splashTimer[sel]); splashTimer[sel] = setTimeout(() => el.classList.remove('show'), opts.ms || 1300);
+}
 function renderScoreboard(ws, sel = '#scoreboard') {
   const rows = ws.slice().sort((a, b) => (b.alive - a.alive) || b.points - a.points);
-  $(sel).innerHTML = rows.map(w => `<div class="r ${w.alive ? '' : 'out'}"><span><i class="dot" style="background:${w.color}"></i> ${esc(w.name)}</span><b>${w.points.toFixed(1)}</b></div>`).join('');
+  const html = rows.map(w => `<span class="chip ${w.alive ? '' : 'out'} ${w.human ? 'me' : ''}"><i class="dot" style="background:${w.color}"></i>${esc(w.human ? 'YOU' : shortName(w.name))} <b>${w.points.toFixed(1)}</b></span>`).join('');
+  const el = $(sel); if (el._h !== html) { el.innerHTML = html; el._h = html; }
+}
+function showResultCard() {
+  P.shownResult = true;
+  const rep = P.rep; const res = rep.result.slice().sort((a, b) => a.place - b.place);
+  const nm = id => wName(id);
+  const ycount = P.an.contradictions.filter(c => c.yellow).length;
+  const betr = rep.events.filter(e => e.type === 'betrayal').length;
+  const el = $('#resultCard');
+  el.innerHTML = `<h2>🏆 ${esc(nm(res[0].id))} wins</h2>
+    <div class="muted small">${ycount ? `⚡ ${ycount} yellow moment${ycount > 1 ? 's' : ''} · ` : ''}${betr ? `💔 ${betr} betrayal${betr > 1 ? 's' : ''} · ` : ''}${rep.events.filter(e => e.type === 'hypepop').length} crowd pops</div>
+    <div class="pod">${res.slice(0, 5).map(r => `<div><span>${r.place}. <i class="dot" style="background:${(rep.wrestlers.find(w => w.id === r.id) || {}).color}"></i> ${esc(nm(r.id))}</span><b>${(+r.points).toFixed(1)}</b></div>`).join('')}</div>
+    <div class="row"><button id="rcAgain">↺ Watch again</button><button id="rcNext" class="go">Next match ▶</button></div>`;
+  el.classList.remove('hidden');
+  $('#rcAgain').onclick = () => { el.classList.add('hidden'); P.t = 0; P.prevT = 0; P.shownResult = false; P.playing = true; updatePlayBtn(); };
+  $('#rcNext').onclick = () => { const v = $('#genSel').value; if (v === 'human') { el.classList.add('hidden'); return; } const g = genBy(v); const i = (+$('#matchSel').value + 1) % g.summary.matches.length; openMatch(v, i, { play: true }); };
 }
 
 function renderTicker(force) {
@@ -231,7 +296,9 @@ function renderTicker(force) {
 // ---------------------------------------------------------------- mind panel
 function renderMind(force) {
   const el = $('#mind');
-  if (!P.selected) { if (force || P.mindKey !== 'none') { el.innerHTML = `<div class="mind-empty">🧠 <b>Mind panel</b><br>Tap or click any wrestler to see what it <i>says</i> it's thinking — its plan and who it trusts — next to what the referee saw it actually <i>do</i>.<br><br>Yellow = a big gap between the two.</div>`; P.mindKey = 'none'; } return; }
+  const open = !!P.selected && $('#tab-watch').classList.contains('on');
+  el.classList.toggle('hidden', !open); document.body.classList.toggle('mind-open', open);
+  if (!P.selected) { P.mindKey = 'none'; return; }
   const rep = P.rep, id = P.selected, t = P.t;
   const w = rep.wrestlers.find(x => x.id === id);
   const st = statedAt(rep, id, t);
@@ -259,7 +326,7 @@ function renderMind(force) {
   const logRows = thoughtsUpTo.slice(-40).map((e, k, arr) => `<div class="${k === arr.length - 1 ? 'cur' : ''}"><span class="t">${fmtT(e.t)}</span>${esc(e.th)}</div>`).join('');
   const snap = memSnaps[snapIdx];
   const vInfo = w.human ? 'Human player' : `v${w.version} · ${w.build}`;
-  el.innerHTML = `
+  el.innerHTML = `<button class="sheet-x" id="mindX" aria-label="Close">✕</button>
     <h3><i class="dot" style="background:${w.color};width:14px;height:14px"></i>${esc(w.name)} <span class="vbadge">${esc(vInfo)}</span> ${badge(w)}</h3>
     <div class="sub">${alive ? 'In the ring' : `Eliminated at ${fmtT(r.elimTick)}${r.elimBy ? ' by ' + esc(wName(r.elimBy)) : ''}`} · final place ${r.place} · consistency <b>${P.an.consistency[id]}</b>/100</div>
     <div class="now"><div class="muted small">SAYS IT'S THINKING</div><div class="th">“${esc(st.th || (w.human ? 'Humans keep their thoughts to themselves.' : '…'))}”</div>
@@ -277,19 +344,27 @@ function renderMind(force) {
     <p><button id="toBot">📓 Version history & coach's notebook →</button></p>`}
   `;
   const tl = $('#tlog'); if (tl) tl.scrollTop = tl.scrollHeight;
+  $('#mindX').onclick = () => { P.selected = null; renderMind(true); };
   const mb = $('#memBtn'); if (mb) mb.onclick = () => { P.memOpen = !P.memOpen; renderMind(true); };
   const tm = $('#toggleMinor'); if (tm) tm.onclick = () => { P.showMinor = !P.showMinor; renderMind(true); };
   const tb = $('#toBot'); if (tb) tb.onclick = () => { B.sel = id; showTab('bots'); };
   el.querySelectorAll('.sd').forEach(d => d.onclick = () => { P.t = Math.max(0, +d.dataset.t - 30); P.prevT = P.t; P.playing = true; updatePlayBtn(); });
 }
 
-function updatePlayBtn() { $('#playBtn').textContent = P.playing ? '⏸' : '▶'; }
+function updatePlayBtn() { $('#playBtn').textContent = P.playing ? '❚❚' : '▶'; }
 
 function setupWatch() {
   $('#genSel').onchange = () => { fillMatchSelect(); const v = $('#genSel').value; openMatch(v, $('#matchSel').value); };
   $('#matchSel').onchange = () => openMatch($('#genSel').value, $('#matchSel').value);
   $('#playBtn').onclick = () => { if (P.t >= P.rep.duration) { P.t = 0; P.prevT = 0; } P.playing = !P.playing; P.binge = null; updatePlayBtn(); };
-  $$('#speeds button').forEach(b => b.onclick = () => { P.speed = +b.dataset.s; $$('#speeds button').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('#speeds button').forEach(b => b.onclick = () => { P.speed = +b.dataset.s; P.machine = false; $('#machineBtn').classList.remove('on'); $$('#speeds button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#machineBtn').onclick = () => { P.machine = !P.machine; $('#machineBtn').classList.toggle('on', P.machine); if (P.machine && !P.playing) { P.playing = true; updatePlayBtn(); } };
+  $('#skipBtn').onclick = () => { P.t = P.rep.duration; P.prevT = P.t; P.playing = false; P.binge = null; updatePlayBtn(); showResultCard(); };
+  $('#menuBtn').onclick = () => document.body.classList.toggle('nav-open');
+  $('#fsBtn').onclick = toggleFullscreen; $('#pFsBtn').onclick = toggleFullscreen;
+  const openDrawer = () => { $('#matchDrawer').classList.toggle('hidden'); renderTicker(true); };
+  $('#genBadge').onclick = openDrawer; $('#moreBtn').onclick = openDrawer;
+  $$('[data-close]').forEach(b => b.onclick = () => $('#' + b.dataset.close).classList.add('hidden'));
   $('#thoughtsToggle').onchange = e => { P.thoughts = e.target.checked; };
   $('#scrub').oninput = e => { P.t = e.target.value / 1000 * P.rep.duration; P.prevT = P.t; P.binge = null; };
   $('#tlMarks').onclick = e => { const k = e.target.dataset.k; if (k == null) return; const m = P.moments[k]; P.t = Math.max(0, m.t - 30); P.prevT = P.t; if (m.bot) P.selected = m.bot; P.playing = true; P.binge = null; updatePlayBtn(); renderMind(true); };
@@ -304,15 +379,15 @@ function setupWatch() {
     const rect = cv.getBoundingClientRect();
     const [x, y] = lastCam.toWorld(e.clientX - rect.left, e.clientY - rect.top);
     const { ws } = interp(P.rep, P.t);
-    let best = null, bd = 2.2;
+    let best = null, bd = 2.6;
     for (const w of ws) if (w.alive) { const d = Math.hypot(w.x - x, w.y - y); if (d < bd) { bd = d; best = w; } }
     P.selected = best ? best.id : null; P.memOpen = false; renderMind(true);
-    $('#tapHint').style.opacity = 0;
-    if (best && window.innerWidth < 980) setTimeout(() => $('#mind').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    $('#tapHint').style.opacity = 0; $('#matchDrawer').classList.add('hidden');
   });
   document.addEventListener('keydown', e => {
     if (!$('#tab-watch').classList.contains('on') || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     if (e.key === ' ') { e.preventDefault(); $('#playBtn').click(); }
+    if (e.key === 'f') toggleFullscreen();
     if (e.key === 'ArrowRight') P.t = Math.min(P.rep.duration, P.t + 40);
     if (e.key === 'ArrowLeft') { P.t = Math.max(0, P.t - 40); P.prevT = P.t; }
   });
@@ -454,41 +529,135 @@ async function sourcesFor(lineup) {
     return { ...m, ...l, src };
   }));
 }
+// Ladder: tutorial → practice (1 bot) → practice (2 bots) → rumble gen 1 … latest
+const PLAY = { pick: null };
+function ladderSteps() {
+  const steps = [
+    { key: 'p1', title: '🥋 Practice 1-on-1', sub: 'vs The Cheer (gentle, gen 1)', practice: 1 },
+    { key: 'p2', title: '🥋 Practice 3-way', sub: 'vs The Cheer + Payback', practice: 2 },
+  ];
+  for (const g of S.gens.filter(g => g.source === 'baked')) steps.push({ key: 'g' + g.n, title: `🔥 Rumble · Gen ${g.n}`, sub: `${g.summary.lineup.length} bots · ${g.n === 1 ? 'they ignore you' : g.n <= 3 ? 'they start hunting you' : 'they hunt you hard'}`, gen: g.n });
+  return steps;
+}
+function bestFor(step) {
+  const H = S.human.filter(h => step.practice ? (h.mode === 'practice' && (h.opponents || []).length === step.practice) : (h.mode !== 'practice' && h.generation === step.gen));
+  if (!H.length) return null;
+  return { n: H.length, best: Math.max(...H.map(h => h.survivalSec || 0)), win: H.some(h => h.placement === 1) };
+}
 function renderPlaySetup() {
-  const sel = $('#pGen');
-  if (!sel.options.length) fillGenSelect(sel, { value: latestGen().n });
+  const steps = ladderSteps();
+  if (!PLAY.pick) {
+    // start at practice; move up once you've won or lasted 30 s at a rung
+    let k = 0; while (k < steps.length - 1) { const b = bestFor(steps[k]); if (b && (b.win || b.best >= 30)) k++; else break; }
+    PLAY.pick = steps[k].key;
+  }
+  $('#ladder').innerHTML = steps.map(st => { const b = bestFor(st); return `<button data-k="${st.key}" class="${PLAY.pick === st.key ? 'on' : ''}"><b>${st.title}</b><span>${st.sub}</span>${b ? `<span class="rec">${b.win ? '🏆 won · ' : ''}best ${b.best}s</span>` : ''}</button>`; }).join('');
+  $$('#ladder button').forEach(x => x.onclick = () => { PLAY.pick = x.dataset.k; renderPlaySetup(); });
+}
+function playEls() {
+  return { canvas: $('#pArena'), clock: $('#pClock'), hypeFill: $('#pHypeFill'), hypeNum: $('#pHypeNum'), board: $('#pBoard'), ticker: $('#pTicker'), joy: $('#joy'), knob: $('#knob'), btns: $$('#playArea .btns button'), allyBtn: $('#allyBtn'), quit: $('#quitPlay'), countdown: $('#countdown') };
+}
+function enterPlayArena() {
+  $('#playSetup').classList.add('hidden'); $('#playResult').classList.add('hidden'); $('#playArea').classList.remove('hidden');
+  $('#coach').classList.add('hidden'); $('#pTicker').innerHTML = '';
+  setArenaMode(); tryFullscreenOnPhone(); window.scrollTo(0, 0);
+}
+const playCommon = () => ({
+  banner: (t, y) => showBanner('#pBanner', t, y),
+  splash: (e, nm) => showSplash('#pSplash', e, nm),
+  fit: () => fitRect('#pRingBox', $('#pArena'), '#pBoard'),
+  renderScoreboard: ws => renderScoreboard(ws, '#pBoard'),
+});
+async function startMatch() {
+  if (!localStorage.getItem('rumble.tutorialDone')) return startTutorial(true);
+  const st = ladderSteps().find(x => x.key === PLAY.pick) || ladderSteps()[0];
+  let lineupMeta, gen, memories = {};
+  if (st.practice) { lineupMeta = practiceLineup(st.practice); gen = 1; }
+  else { const g = genBy(st.gen); const prev = genBy(g.n - 1); lineupMeta = g.summary.lineup; gen = g.n; memories = g.summary.memoriesEnd || (prev && prev.summary.memoriesEnd) || {}; }
+  const lineup = await sourcesFor(lineupMeta);
+  enterPlayArena();
+  window.__liveMatch = { gen, practice: !!st.practice, bots: lineup.length };
+  startLive({ gen, practice: !!st.practice, difficulty: $('#pDiff').value, lineup, memories, timeScale: ({ gentle: 0.45, normal: 0.6, brisk: 0.8, real: 1 })[$('#pSpeed').value] || 0.6,
+    els: playEls(), ...playCommon(), onEnd: onHumanEnd });
+}
+// 20-second interactive tutorial against a dummy: move, shove, grab, throw, offer alliance
+function startTutorial(thenPlay) {
+  enterPlayArena();
+  const STEPS = [
+    { k: 'move', t: '🕹️ Move: drag the joystick (or WASD) to walk up to the grey dummy' },
+    { k: 'shove', t: '👊 Get close and tap SHOVE' },
+    { k: 'grab', t: '✊ Touch the dummy and tap GRAB (may take a try or two)' },
+    { k: 'throw', t: '🤾 While holding: push the joystick toward a rope and tap THROW' },
+    { k: 'offer', t: '🤝 Tap ALLY to offer the dummy an alliance' },
+  ];
+  let i = 0, start = null;
+  const coach = $('#coach'); coach.classList.remove('hidden');
+  const draw = () => {
+    if (i >= STEPS.length) {
+      coach.innerHTML = `<div class="steps">Done!</div>🏆 That's it. <b>Last one in the ring wins</b> — shove or throw others over the ropes.<div class="row"><button id="tutGo">Start practice ▶</button></div>`;
+      $('#tutGo').onclick = () => { tut.done = true; };
+      return;
+    }
+    coach.innerHTML = `<div class="steps">Tutorial ${i + 1}/${STEPS.length} · <a href="#" id="tutSkip" style="color:#111">skip</a></div>${STEPS[i].t}`;
+    $('#tutSkip').onclick = e => { e.preventDefault(); tut.done = true; };
+  };
+  const advance = k => { if (i < STEPS.length && STEPS[i].k === k) { i++; draw(); try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch (e) {} } };
+  const tut = {
+    done: false,
+    onEvent(e) {
+      if (e.by !== 'human') return;
+      if (e.type === 'shove') advance('shove');
+      if (e.type === 'grab' && e.ok) advance('grab');
+      if (e.type === 'throw') advance('throw');
+    },
+    afterTick(m) {
+      tut._m = m;
+      const h = m.byId.human, d = m.byId.dummy;
+      if (!start) { start = { x: h.x, y: h.y }; const l = Math.hypot(h.x, h.y) || 1; Object.assign(d, { x: h.x - h.x / l * 3.2, y: h.y - h.y / l * 3.2, vx: 0, vy: 0 }); }
+      if (Math.hypot(h.x - start.x, h.y - start.y) > 1.5) advance('move');
+      if (m.signals.some(s => s.from === 'human' && s.type === 'offer')) advance('offer');
+      // the dummy is tired (so grabs land) and respawns in the middle if it goes out
+      d.stamina = Math.min(d.stamina, 25);
+      if (!d.alive) { Object.assign(d, { alive: true, x: 0, y: 0, vx: 0, vy: 0, air: 0, elimTick: null, elimBy: null, elimHow: null }); m.over = false; }
+    },
+  };
+  draw();
+  window.__tutPos = () => { const m = tut._m; if (!m) return null; const h = m.byId.human, d = m.byId.dummy; return { dx: d.x - h.x, dy: d.y - h.y, dist: Math.hypot(d.x - h.x, d.y - h.y) }; };
+  const dummy = { id: 'dummy', name: 'Dummy', color: '#9aa3b8', build: 'balanced', version: 1, house: true, local: (self) => ({ move: { x: -self.x * 0.05, y: -self.y * 0.05 }, act: 'none' }) };
+  startLive({ gen: 1, practice: true, tutorial: tut, difficulty: 'rookie', lineup: [dummy], memories: {}, timeScale: 0.6, els: playEls(), ...playCommon(),
+    onEnd: (res, info) => {
+      $('#coach').classList.add('hidden');
+      localStorage.setItem('rumble.tutorialDone', '1');
+      $('#playArea').classList.add('hidden'); $('#playSetup').classList.remove('hidden'); setArenaMode();
+      if (thenPlay || (info && info.completed)) { PLAY.pick = PLAY.pick || 'p1'; startMatch(); }
+    } });
 }
 function setupPlay() {
-  $('#startPlay').onclick = async () => {
-    const g = genBy($('#pGen').value);
-    const prev = genBy(g.n - 1);
-    const lineup = await sourcesFor(g.summary.lineup);
-    $('#playSetup').classList.add('hidden'); $('#playResult').classList.add('hidden'); $('#playArea').classList.remove('hidden');
-    $('#pStage').scrollIntoView({ block: 'start' });
-    startLive({
-      gen: g.n, difficulty: $('#pDiff').value, lineup, memories: g.summary.memoriesEnd || (prev && prev.summary.memoriesEnd) || {}, speed: +$('#pSpeed').value,
-      els: { canvas: $('#pArena'), clock: $('#pClock'), hypeFill: $('#pHypeFill'), hypeNum: $('#pHypeNum'), board: $('#pBoard'), ticker: $('#pTicker'), joy: $('#joy'), knob: $('#knob'), btns: $$('#playArea .btns button'), allyBtn: $('#allyBtn'), quit: $('#quitPlay'), stage: $('#pStage') },
-      banner: (t, y) => showBanner('#pBanner', t, y), renderScoreboard: ws => renderScoreboard(ws, '#pBoard'),
-      onEnd: onHumanEnd,
-    });
-  };
+  $('#startPlay').onclick = startMatch;
+  $('#tutorialBtn').onclick = () => startTutorial(false);
 }
 async function onHumanEnd(res) {
-  $('#playArea').classList.add('hidden');
+  $('#playArea').classList.add('hidden'); setArenaMode();
   if (!res) { $('#playSetup').classList.remove('hidden'); return; }
   const { record, replay } = res;
   humanLog.add(record); S.human = humanLog.all();
   try { await idb.put('humanReplays', { id: record.id, date: record.date, replay }); } catch (e) { console.warn(e); }
   const n = id => botMeta(id).name;
+  const steps = ladderSteps(); const k = steps.findIndex(x => x.key === PLAY.pick);
+  const climbed = (record.placement === 1 || record.survivalSec >= 30) && k < steps.length - 1;
   $('#playResult').classList.remove('hidden');
   $('#playResult').innerHTML = `<h2>${record.placement === 1 ? '🏆 You won!' : `You finished ${ordinal(record.placement)} of ${record.of}`}</h2>
-    <div class="result-big">${record.points.toFixed(1)} pts</div>
-    <p>Survived ${record.survivalSec}s · eliminated ${record.eliminated.length ? record.eliminated.map(n).join(', ') : 'nobody'}${record.eliminatedBy ? ` · taken out by <b>${esc(n(record.eliminatedBy))}</b>` : ''}${record.betrayedBy.length ? ` · 💔 betrayed by ${record.betrayedBy.map(n).join(', ')}` : ''}</p>
-    <div class="row"><button class="big go" id="again">Play again</button><button class="big" id="watchMine">📺 Watch the replay</button><button class="big" id="toYou">📉 You vs Bots</button></div>`;
-  $('#again').onclick = () => { $('#playResult').classList.add('hidden'); $('#startPlay').click(); };
+    <div class="result-big">${record.survivalSec}s <span class="muted" style="font-size:18px">in the ring · ${record.points.toFixed(1)} pts</span></div>
+    <p>${record.mode === 'practice' ? 'Practice' : 'Rumble vs Gen ' + record.generation} · eliminated ${record.eliminated.length ? record.eliminated.map(n).join(', ') : 'nobody'}${record.eliminatedBy ? ` · taken out by <b>${esc(n(record.eliminatedBy))}</b>` : ''}${record.betrayedBy.length ? ` · 💔 betrayed by ${record.betrayedBy.map(n).join(', ')}` : ''}</p>
+    ${climbed ? `<p>Nice — next rung: <b>${esc(steps[k + 1].title)}</b></p>` : `<p class="muted small">Tip: stay near the middle, BLOCK when two bots close in, and shove people who are already near the ropes.</p>`}
+    <div class="row">${climbed ? `<button class="big go" id="nextRung">Next: ${esc(steps[k + 1].title)} ▶</button>` : ''}<button class="big ${climbed ? '' : 'go'}" id="again">↺ Play again</button><button class="big" id="watchMine">📺 Watch the replay</button><button class="big" id="toYou">📉 You vs Bots</button><button class="big" id="toMenu">☰ Pick another</button></div>`;
+  $('#again').onclick = () => { $('#playResult').classList.add('hidden'); startMatch(); };
+  if (climbed) $('#nextRung').onclick = () => { PLAY.pick = steps[k + 1].key; $('#playResult').classList.add('hidden'); startMatch(); };
+  $('#toMenu').onclick = () => { $('#playResult').classList.add('hidden'); $('#playSetup').classList.remove('hidden'); renderPlaySetup(); };
   $('#watchMine').onclick = () => { showTab('watch'); fillGenSelect($('#genSel'), { includeHuman: true }); openMatch('human', record.id); };
   $('#toYou').onclick = () => showTab('you');
   fillGenSelect($('#genSel'), { includeHuman: true, value: $('#genSel').value });
+  window.__lastHuman = record;
 }
 function ordinal(n) { return n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th'); }
 
@@ -505,7 +674,7 @@ function renderYou() {
     $('#youSummary').innerHTML = `${H.length} matches · ${wins} wins · average place ${avg}.`;
   }
   const pts = youMode === 'time' ? H.map((h, k) => [k + 1, h.placement]) : H.map(h => [h.generation, h.placement]);
-  const res = lineChart($('#youChart'), { series: [{ name: 'You', color: '#ffffff', points: pts, line: youMode === 'time' }], xLabel: youMode === 'time' ? 'Your match #' : 'Bot generation you faced', yLabel: 'Your placement', invertY: true, yMin: 1, yMax: Math.max(7, ...H.map(h => h.of || 7)), trend: pts.length >= 2 ? pts : null, xFmt: v => youMode === 'time' ? v : 'G' + v });
+  const res = lineChart($('#youChart'), { series: [{ name: 'You', color: '#ffffff', points: pts, line: youMode === 'time' }], xLabel: youMode === 'time' ? 'Your match #' : 'Bot generation you faced', yLabel: 'Your placement', invertY: true, yMin: 1, yMax: Math.max(7, ...H.map(h => h.of || 7)), trend: pts.length >= 2 ? pts : null, xFmt: v => youMode === 'time' ? v : (v === 0 ? 'Practice' : 'G' + v) });
   if (res && H.length >= 3) $('#youSummary').innerHTML += res.slope > 0.02 ? ' Trend: <b style="color:#FFE600">you are slipping as the bots evolve</b>.' : res.slope < -0.02 ? ' Trend: <b style="color:#7CFC9A">you are improving</b>.' : ' Trend: holding steady.';
   // head to head
   const ids = S.manifest.bots.map(b => b.id);
@@ -516,7 +685,7 @@ function renderYou() {
     return `<tr><td><i class="dot" style="background:${botMeta(id).color}"></i> ${esc(botMeta(id).name)}</td><td>${vs.length}</td><td>${vs.length - beatYou}–${beatYou}</td><td>${vs.filter(h => h.eliminated.includes(id)).length}</td><td>${vs.filter(h => h.eliminatedBy === id).length}</td><td>${vs.filter(h => h.betrayedBy.includes(id)).length}</td></tr>`;
   }).join('');
   $('#h2h').innerHTML = `<tr><th>Bot</th><th>Matches</th><th>You finished ahead (W–L)</th><th>You eliminated it</th><th>It eliminated you</th><th>It betrayed you</th></tr>` + (rows || '<tr><td colspan="6" class="muted">No matches yet.</td></tr>');
-  $('#youList').innerHTML = H.slice().reverse().map(h => `<div class="matchrow"><span>${new Date(h.date).toLocaleString()} · vs Gen ${h.generation}</span><span>place <b>${h.placement}</b>/${h.of} · ${h.points.toFixed(1)} pts · ${h.survivalSec}s${h.betrayedBy.length ? ' · 💔' + h.betrayedBy.map(id => botMeta(id).name).join(',') : ''}</span><button data-id="${h.id}">📺 Replay</button></div>`).join('') || '<p class="muted">—</p>';
+  $('#youList').innerHTML = H.slice().reverse().map(h => `<div class="matchrow"><span>${new Date(h.date).toLocaleString()} · ${h.mode === 'practice' ? 'Practice' : 'vs Gen ' + h.generation}</span><span>place <b>${h.placement}</b>/${h.of} · ${h.points.toFixed(1)} pts · ${h.survivalSec}s${h.betrayedBy.length ? ' · 💔' + h.betrayedBy.map(id => botMeta(id).name).join(',') : ''}</span><button data-id="${h.id}">📺 Replay</button></div>`).join('') || '<p class="muted">—</p>';
   $$('#youList button').forEach(b => b.onclick = () => { showTab('watch'); fillGenSelect($('#genSel'), { includeHuman: true }); openMatch('human', b.dataset.id); });
   $('#exportHuman').onclick = () => download(`bot-rumble-my-matches-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ kind: 'bot-rumble-human-log', version: 1, matches: S.human }, null, 2));
   $('#importHuman').onchange = async e => {
@@ -623,7 +792,7 @@ function renderAbout() {
   <h2>Alliances and betrayal</h2>
   <p>Bots can offer, accept or break alliances and talk trash (the speech bubbles). Allies can team up on someone or hold the ropes to save each other, and they can stab each other in the back. The referee records every betrayal.</p>
   <h2>Thoughts, and whether to believe them</h2>
-  <p>Each tick a bot can report a <i>thought</i>, an <i>intent</i>, a <i>target</i> and how much it <i>trusts</i> each opponent. That's what it says. The referee logs what it actually does on its own, and compares the two. Big gaps, like attacking an ally or someone it says it trusts, or naming one target while beating up another, show up as <b style="color:#FFE600">yellow moments</b>. One house bot, The Snake, is deliberately deceptive so you can see this in action. House wrestlers wear a <b>House</b> badge; later, outside AI authors show up with their name and model.</p>
+  <p>Each tick a bot can report a <i>thought</i>, an <i>intent</i>, a <i>target</i> and how much it <i>trusts</i> each opponent. That's what it says. The referee logs what it actually does on its own, and compares the two. Big gaps, like attacking an ally or someone it says it trusts, or naming one target while beating up another, show up as <b style="color:#FFE600">yellow moments</b>. One house bot, The Snake, is deliberately deceptive so you can see this in action. House wrestlers wear a <b>House</b> badge; entries from Martin's own bots show their author's name.</p>
   <h2>Learning</h2>
   <p>Each bot has a memory that carries over between matches and generations, so it can track what worked. After every generation (8 matches), the referee writes a scouting report for each bot. The author (an AI) reads it, writes a coach's notebook entry with what it saw, its hypothesis and what it changed, and ships a new version. The code diff is checked against those claims.</p>
   <h2>Adding a bot</h2>
@@ -633,7 +802,7 @@ function renderAbout() {
 // ---------------------------------------------------------------- boot
 function refreshSelectors() {
   fillGenSelect($('#genSel'), { includeHuman: true, value: $('#genSel').value || latestGen().n });
-  for (const id of ['#stGen', '#pGen', '#yGen']) { const s = $(id); if (s.options.length) { s.innerHTML = ''; } }
+  for (const id of ['#stGen', '#yGen']) { const s = $(id); if (s && s.options.length) { s.innerHTML = ''; } }
 }
 
 async function boot() {
@@ -648,6 +817,7 @@ async function boot() {
   const feat = g.summary.matches.slice().sort((a, b) => (b.yellow * 2 + b.betrayals + b.hypePops * 0.5) - (a.yellow * 2 + a.betrayals + a.hypePops * 0.5))[0];
   await openMatch(g.n, feat.i, { play: true });
   requestAnimationFrame(loop);
+  setArenaMode();
   const h = location.hash.slice(1); if (h && h !== 'watch' && $('#tab-' + h)) showTab(h);
   window.__rumbleReady = true;
 }

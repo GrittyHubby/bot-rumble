@@ -160,3 +160,129 @@ canvas.chart { width: 100%; height: 280px; display: block; }
 .badge.house { background: #2a2f4a; color: #cfd3e3; border: 1px solid #4a5270; }
 .badge.ai { background: #2a1f4a; color: #e0c3ff; border: 1px solid #7a5aa0; text-transform: none; letter-spacing: 0; font-size: 11px; }
 .badge.you { background: #1f3a2a; color: #7CFC9A; }
+
+/* =====================================================================
+   Full-screen arena (Watch + Jump in). The ring fits inside .ringbox;
+   everything else floats over the canvas, semi-transparent.
+   ===================================================================== */
+body.arena-on { overflow: hidden; overscroll-behavior: none; }
+body.arena-on header.top { display: none; }
+body.arena-on.nav-open header.top { display: block; position: fixed; left: 0; right: 0; top: 0; z-index: 60; }
+body.arena-on main { padding: 0; max-width: none; }
+.arena { position: fixed; inset: 0; z-index: 10; background: #05060b; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  --side: max(220px, calc((100vw - 100dvh) / 2)); }
+.arena > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ringbox { position: absolute; left: 0; right: 0; top: 128px; bottom: 116px; pointer-events: none; }
+.arena .topbar { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 5; }
+.iconbtn { width: 40px; height: 40px; padding: 0; border-radius: 12px; background: rgba(15,17,30,0.6); border: 1px solid rgba(255,255,255,0.15); font-size: 18px; flex: none; }
+.chipbtn { background: rgba(15,17,30,0.6); border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; padding: 6px 10px; font-size: 12px; white-space: nowrap; flex: none; }
+.arena .clock { font-size: 16px; padding: 7px 9px; background: rgba(0,0,0,0.55); flex: none; }
+.arena .hype { flex: 1; max-width: none; min-width: 0; margin: 0; padding: 4px 8px; background: rgba(0,0,0,0.5); border-radius: 12px; }
+.arena .hypebar { position: relative; height: 22px; border-radius: 8px; background: rgba(255,255,255,0.08); }
+.arena .hypebar > div { border-radius: 8px; }
+.hypetxt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; white-space: nowrap; overflow: hidden; }
+.hypetxt b { font-size: 13px; margin-right: 1px; }
+.arena .objective { position: absolute; top: calc(max(6px, env(safe-area-inset-top)) + 46px); left: 10px; right: 10px; text-align: center; font-size: 12.5px; line-height: 1.3; color: #e8eaf3; text-shadow: 0 1px 3px #000; pointer-events: none; z-index: 4; }
+.arena .objective b { color: #ffd166; }
+.strip { position: absolute; top: calc(max(6px, env(safe-area-inset-top)) + 82px); left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; pointer-events: none; z-index: 4; }
+.strip .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,0.55); font-size: 11px; font-weight: 700; border: 1px solid rgba(255,255,255,0.08); white-space: nowrap; }
+.strip .chip b { font: 700 11px ui-monospace, monospace; color: #ffd166; }
+.strip .chip.out { opacity: 0.45; text-decoration: line-through; }
+.strip .chip.out::before { content: '✖'; color: #ff6b6b; text-decoration: none; margin-right: 2px; }
+.strip .chip.me { background: #fff; color: #111; } .strip .chip.me b { color: #b5179e; }
+.toast { position: absolute; left: 50%; top: calc(max(6px, env(safe-area-inset-top)) + 136px); transform: translate(-50%, -6px); opacity: 0; transition: all 0.2s; pointer-events: none; background: rgba(0,0,0,0.78); border: 1px solid rgba(255,255,255,0.25); padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: 12.5px; max-width: 92%; text-align: center; z-index: 6; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.yellow { background: var(--yellow); color: #111; border-color: #000; }
+.splash { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(0.6); opacity: 0; pointer-events: none; text-align: center; z-index: 7; transition: transform 0.25s cubic-bezier(.2,1.6,.4,1), opacity 0.2s; }
+.splash.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.splash .big { font: 900 clamp(30px, 9vw, 64px)/1 system-ui, sans-serif; letter-spacing: 1px; color: #fff; text-shadow: 0 0 18px rgba(255,60,60,0.9), 0 4px 0 #000; -webkit-text-stroke: 1.5px #000; }
+.splash .sub { margin-top: 6px; font-weight: 800; font-size: 14px; color: #ffd166; text-shadow: 0 1px 3px #000; }
+.splash.you .big { color: #ff4d6d; }
+.splash.win .big { color: #7CFC9A; text-shadow: 0 0 18px rgba(124,252,154,0.8), 0 4px 0 #000; }
+.arena .taphint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 150px; top: auto; font-size: 12px; background: rgba(0,0,0,0.5); padding: 4px 10px; border-radius: 999px; pointer-events: none; transition: opacity 0.5s; z-index: 4; }
+.dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 8px max(8px, env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(5,6,11,0.85), rgba(5,6,11,0.35) 75%, transparent); z-index: 5; }
+.dock .timeline { margin: 0 2px 6px; }
+.dock .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+.dock .controls button { padding: 7px 10px; font-size: 13px; background: rgba(20,22,36,0.75); }
+.dock .pbtn { width: 50px; height: 40px; font-size: 22px; font-weight: 900; padding: 0 !important; }
+.dock .speeds { display: flex; gap: 2px; background: rgba(20,22,36,0.75); border-radius: 10px; padding: 2px; }
+.dock .speeds button { border: 0; padding: 6px 8px !important; background: transparent !important; }
+.dock .speeds button.on { background: #fff !important; color: #111; font-weight: 800; }
+.dock .mbtn.on { background: #ffd166 !important; color: #111; font-weight: 800; }
+.dock .ybtn { padding: 7px 10px !important; }
+.drawer { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: 70dvh; overflow: auto; z-index: 20; background: rgba(14,16,28,0.94); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.drawer h3 { margin: 4px 0 8px; font-size: 15px; }
+.drawer .legend { margin: 8px 0; } .drawer .ticker { max-height: 30dvh; overflow: auto; }
+.drawer-x, .sheet-x { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; padding: 0; border-radius: 10px; }
+.iconkey { margin: 6px 0; line-height: 1.6; }
+.resultcard { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 380px); z-index: 15; background: rgba(14,16,28,0.92); backdrop-filter: blur(8px); border: 1px solid #3a4060; border-radius: 18px; padding: 14px 16px; text-align: center; }
+.resultcard h2 { margin: 0 0 6px; font-size: 22px; }
+.resultcard .pod { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 12px; text-align: left; }
+.resultcard .pod div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,0.05); }
+.resultcard .row { justify-content: center; }
+/* mind panel: semi-transparent sheet; bottom sheet on portrait, side sheet on wide screens */
+.mind.sheet { position: absolute; z-index: 12; left: 0; right: 0; bottom: 0; top: auto; max-height: 42dvh; overflow: auto; border-radius: 16px 16px 0 0; background: rgba(12,14,24,0.82); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.12); padding: 12px 14px 18px; }
+.mind.sheet h3 { padding-right: 40px; }
+body.mind-open #stage .ringbox { bottom: 42dvh; }
+body.mind-open #stage .dock, body.mind-open #stage .taphint { display: none; }
+/* Jump in */
+.playarena .ringbox { top: 128px; bottom: 186px; }
+.playarena .pad { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); width: 156px; height: 156px; border-radius: 50%; background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.22); z-index: 8; touch-action: none; }
+.playarena .knob { width: 66px; height: 66px; left: 50%; top: 50%; margin: -33px 0 0 -33px; background: rgba(255,255,255,0.45); }
+.playarena .btns { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 72px); gap: 7px; z-index: 8; }
+.playarena .btns button { height: 46px; border-radius: 14px; font-size: 11px; font-weight: 900; background: rgba(20,22,36,0.5); border: 2px solid rgba(255,255,255,0.25); backdrop-filter: blur(2px); line-height: 1.15; padding: 0; touch-action: none; }
+.playarena .btns button.big1 { height: 72px; font-size: 12px; border-radius: 18px; }
+.playarena .btns button.big1::first-line { font-size: 22px; }
+.coach { position: absolute; left: 50%; transform: translateX(-50%); top: calc(max(6px, env(safe-area-inset-top)) + 118px); width: min(94vw, 460px); z-index: 9; background: rgba(255,230,0,0.95); color: #111; border-radius: 14px; padding: 9px 12px; font-weight: 800; font-size: 14px; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+.coach .steps { font-size: 11px; font-weight: 700; opacity: 0.75; margin-bottom: 2px; }
+.coach .row { justify-content: center; margin-top: 6px; } .coach button { background: #111; color: #fff; border: 0; }
+.countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; z-index: 30; background: rgba(0,0,0,0.35); pointer-events: none; }
+.countdown .n { font: 900 min(34vw, 220px)/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 30px rgba(255,90,60,0.9), 0 6px 0 #000; -webkit-text-stroke: 3px #000; animation: cd 0.7s ease-out; }
+.countdown .s { font-weight: 800; font-size: 16px; color: #ffd166; text-shadow: 0 1px 3px #000; margin-top: 10px; text-align: center; padding: 0 20px; }
+@keyframes cd { from { transform: scale(1.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* setup page */
+.howto .goal { font-size: 16px; background: rgba(255,209,102,0.1); border: 1px solid rgba(255,209,102,0.35); padding: 8px 10px; border-radius: 10px; }
+.howgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: 10px 0; }
+.howgrid div { background: var(--panel2); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.howgrid span { color: var(--muted); font-size: 13px; }
+.ladder { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.ladder button { text-align: left; padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; }
+.ladder button b { font-size: 14px; } .ladder button span { font-size: 11.5px; color: var(--muted); }
+.ladder button.on { background: #2a2f4a; border-color: #ffd166; box-shadow: 0 0 0 1px #ffd166 inset; }
+.ladder button .rec { color: #7CFC9A; font-weight: 800; }
+
+/* phone landscape: ring takes full height; HUD moves to the side columns */
+@media (orientation: landscape) and (max-height: 560px) {
+  .ringbox, .playarena .ringbox { top: 4px; bottom: 4px; left: var(--side); right: var(--side); }
+  .arena .topbar { right: auto; width: calc(var(--side) - 12px); flex-wrap: wrap; }
+  .arena .topbar .hype { flex-basis: 100%; order: 5; }
+  .arena .objective { top: 102px; right: auto; width: calc(var(--side) - 16px); text-align: left; font-size: 11.5px; }
+  .strip { top: 4px; left: auto; right: 6px; width: calc(var(--side) - 12px); flex-direction: column; flex-wrap: nowrap; align-items: flex-end; max-height: 56dvh; overflow: hidden; }
+  #stage .objective { top: 142px; }
+  #stage .strip { left: 6px; right: auto; top: 196px; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; max-height: calc(100dvh - 200px); }
+  #stage .strip .chip { font-size: 10.5px; padding: 1px 6px; }
+  .dock { left: auto; right: 0; width: var(--side); background: linear-gradient(to left, rgba(5,6,11,0.85), rgba(5,6,11,0.3)); }
+  .dock .controls { justify-content: flex-end; }
+  .toast { top: 8px; } .coach { top: 6px; width: min(48vw, 420px); font-size: 13px; padding: 7px 10px; }
+  .arena .taphint { bottom: 8px; }
+  .mind.sheet { left: auto; top: 0; bottom: 0; right: 0; width: min(46vw, 380px); max-height: none; border-radius: 16px 0 0 16px; }
+  body.mind-open #stage .ringbox { bottom: 4px; right: min(46vw, 380px); left: 0; }
+  .playarena .btns { grid-template-columns: repeat(3, 68px); }
+  .playarena .pad { width: 140px; height: 140px; }
+  .splash { top: 50%; }
+}
+/* desktop / tablet landscape */
+@media (orientation: landscape) and (min-height: 561px) {
+  .ringbox { top: 112px; bottom: 112px; }
+  .playarena .ringbox { top: 112px; bottom: 16px; left: 200px; right: 260px; }
+  .arena .topbar { left: 12px; right: 12px; }
+  .arena .hype { max-width: 520px; margin: 0 auto; }
+  #stage .strip { left: 10px; right: auto; top: 120px; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+  .playarena .strip { left: 10px; right: auto; top: 120px; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+  .strip .chip { font-size: 13px; padding: 3px 9px; } .strip .chip b { font-size: 13px; }
+  .arena .objective { font-size: 14px; }
+  .mind.sheet { left: auto; top: 84px; bottom: 120px; right: 10px; width: 370px; max-height: none; border-radius: 16px; }
+  body.mind-open #stage .ringbox { bottom: 112px; right: 390px; }
+  body.mind-open #stage .dock, body.mind-open #stage .taphint { display: block; }
+  .drawer { left: auto; right: 10px; width: 420px; bottom: 120px; }
+}
