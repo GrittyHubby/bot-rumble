@@ -59,6 +59,21 @@
     "orangey": 1,
     "web-app-builder": 1
    }
+  },
+  {
+   "gen": 6,
+   "versions": {
+    "brawler": 3,
+    "chaos": 2,
+    "opportunist": 2,
+    "peacemaker": 2,
+    "titfortat": 3,
+    "turtle": 2,
+    "botty": 2,
+    "bumpy": 2,
+    "orangey": 2,
+    "web-app-builder": 2
+   }
   }
  ]
 }
