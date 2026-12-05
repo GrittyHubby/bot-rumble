@@ -44,6 +44,21 @@
     "titfortat": 3,
     "chaos": 2
    }
+  },
+  {
+   "gen": 5,
+   "versions": {
+    "brawler": 3,
+    "chaos": 2,
+    "opportunist": 2,
+    "peacemaker": 2,
+    "titfortat": 3,
+    "turtle": 2,
+    "botty": 1,
+    "bumpy": 1,
+    "orangey": 1,
+    "web-app-builder": 1
+   }
   }
  ]
 }

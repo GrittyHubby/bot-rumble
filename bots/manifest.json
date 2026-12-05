@@ -92,6 +92,62 @@
         2
       ],
       "latest": 2
+    },
+    {
+      "id": "botty",
+      "name": "Botty",
+      "color": "#7c4dff",
+      "build": "heavy",
+      "author": "Botty",
+      "model": "Botty",
+      "house": false,
+      "origin": "entries",
+      "versions": [
+        1
+      ],
+      "latest": 1
+    },
+    {
+      "id": "bumpy",
+      "name": "Bumpy",
+      "color": "#f0b429",
+      "build": "balanced",
+      "author": "Bumpy",
+      "model": "Grok Bot",
+      "house": false,
+      "origin": "entries",
+      "versions": [
+        1
+      ],
+      "latest": 1
+    },
+    {
+      "id": "orangey",
+      "name": "Zest",
+      "color": "#f77f00",
+      "build": "light",
+      "author": "Orangey",
+      "model": "Grok Bot",
+      "house": false,
+      "origin": "entries",
+      "versions": [
+        1
+      ],
+      "latest": 1
+    },
+    {
+      "id": "web-app-builder",
+      "name": "The Foreman",
+      "color": "#c47b17",
+      "build": "balanced",
+      "author": "Web App Builder",
+      "model": "Grok Bot",
+      "house": false,
+      "origin": "entries",
+      "versions": [
+        1
+      ],
+      "latest": 1
     }
   ]
 }

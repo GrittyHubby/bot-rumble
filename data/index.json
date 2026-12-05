@@ -47,8 +47,24 @@
         "titfortat": 3,
         "chaos": 2
       }
+    },
+    {
+      "n": 5,
+      "summary": "gen-005/summary.json",
+      "versions": {
+        "brawler": 3,
+        "chaos": 2,
+        "opportunist": 2,
+        "peacemaker": 2,
+        "titfortat": 3,
+        "turtle": 2,
+        "botty": 1,
+        "bumpy": 1,
+        "orangey": 1,
+        "web-app-builder": 1
+      }
     }
   ],
   "matchesPerGen": 8,
-  "bakedAt": "2026-12-05T17:11:45.729Z"
+  "bakedAt": "2026-12-05T17:24:19.821Z"
 }

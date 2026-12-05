@@ -35,7 +35,8 @@ function badge(w) {
   if (!w || w.human || w.id === 'human') return '<span class="badge you">You</span>';
   if (isHouse(w)) return '<span class="badge house">House</span>';
   const m = (typeof w === 'string') ? botMeta(w) : { ...botMeta(w.id), ...w };
-  const label = [m.author, m.model].filter(Boolean).join(' · ') || 'AI';
+  // Author badge shows the entering bot's name (Botty, Orangey, …), distinct from House.
+  const label = m.author || m.name || 'AI';
   return `<span class="badge ai">${esc(label)}</span>`;
 }
 

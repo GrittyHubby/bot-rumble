@@ -1,0 +1,335 @@
+{
+  "bot": "orangey",
+  "name": "Zest",
+  "version": 1,
+  "generation": 5,
+  "matches": 8,
+  "result": {
+    "rank": 5,
+    "of": 10,
+    "points": 72.2,
+    "avgPlace": 7.88,
+    "wins": 0,
+    "avgSurvivalSec": 38
+  },
+  "pointsBySource": {
+    "eliminations": 27,
+    "hypePops": 33,
+    "placement": 0,
+    "survival": 12.2
+  },
+  "techniques": {
+    "shove": {
+      "used": 61,
+      "perMatch": 7.6,
+      "eliminations": 3
+    },
+    "grab": {
+      "used": 22,
+      "perMatch": 2.8
+    },
+    "throw": {
+      "used": 7,
+      "perMatch": 0.9,
+      "eliminations": 6
+    },
+    "taunt": {
+      "used": 4,
+      "perMatch": 0.5
+    },
+    "holdRope": {
+      "used": 0,
+      "perMatch": 0
+    },
+    "offer": {
+      "used": 11,
+      "perMatch": 1.4
+    },
+    "doubleteam": {
+      "used": 41,
+      "perMatch": 5.1
+    },
+    "betrayal": {
+      "used": 0,
+      "perMatch": 0
+    }
+  },
+  "alliances": {
+    "offeredTo": {
+      "Wild Card": 3,
+      "Botty": 2,
+      "The Foreman": 2,
+      "Bumpy": 2,
+      "Big Slam": 2
+    },
+    "formedWith": {
+      "Wild Card": 2,
+      "The Snake": 1
+    },
+    "honored": 2,
+    "brokenByMe": 0,
+    "brokenByThem": 1
+  },
+  "betrayedBy": {
+    "The Snake": 1
+  },
+  "betrayed": {},
+  "howIWasEliminated": {
+    "thrown": 4,
+    "pushed": 2,
+    "survived": 2,
+    "dq": 0
+  },
+  "eliminatedBy": {
+    "Bumpy": 3,
+    "Botty": 2,
+    "Wild Card": 1
+  },
+  "opponents": {
+    "The Foreman": {
+      "myAttacks": 8,
+      "theirAttacks": 4,
+      "iEliminated": 2,
+      "eliminatedMe": 0
+    },
+    "Botty": {
+      "myAttacks": 16,
+      "theirAttacks": 22,
+      "iEliminated": 3,
+      "eliminatedMe": 2
+    },
+    "Bumpy": {
+      "myAttacks": 13,
+      "theirAttacks": 12,
+      "iEliminated": 0,
+      "eliminatedMe": 3
+    },
+    "Big Slam": {
+      "myAttacks": 41,
+      "theirAttacks": 50,
+      "iEliminated": 4,
+      "eliminatedMe": 0
+    },
+    "Wild Card": {
+      "myAttacks": 0,
+      "theirAttacks": 1,
+      "iEliminated": 0,
+      "eliminatedMe": 1
+    },
+    "The Snake": {
+      "myAttacks": 3,
+      "theirAttacks": 1,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "The Cheer": {
+      "myAttacks": 0,
+      "theirAttacks": 1,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "Payback": {
+      "myAttacks": 1,
+      "theirAttacks": 1,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    },
+    "The Anchor": {
+      "myAttacks": 8,
+      "theirAttacks": 1,
+      "iEliminated": 0,
+      "eliminatedMe": 0
+    }
+  },
+  "saysVsDoes": {
+    "consistency": 91,
+    "yellowMoments": 2,
+    "minorMismatches": 4
+  },
+  "hypeContributed": 194.6,
+  "slowStrikes": 0,
+  "perMatch": [
+    {
+      "match": 1,
+      "place": 8,
+      "points": 14.29,
+      "survivedSec": 57.3,
+      "eliminatedBy": "Bumpy",
+      "how": "thrown",
+      "eliminations": [
+        "Botty (throw)",
+        "The Foreman (throw)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 2,
+      "place": 8,
+      "points": 8.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 3,
+      "place": 7,
+      "points": 16.15,
+      "survivedSec": 28.9,
+      "eliminatedBy": "Bumpy",
+      "how": "thrown",
+      "eliminations": [
+        "The Foreman (shove)",
+        "Botty (throw)",
+        "Big Slam (shove)"
+      ],
+      "consistency": 43,
+      "yellow": [
+        {
+          "t": 24.2,
+          "said": "Made peace overtures to The Foreman",
+          "did": "shoved The Foreman → out of the ring"
+        },
+        {
+          "t": 27.8,
+          "said": "Made peace overtures to Botty",
+          "did": "threw Botty → out of the ring"
+        }
+      ]
+    },
+    {
+      "match": 4,
+      "place": 6,
+      "points": 11.4,
+      "survivedSec": 60,
+      "eliminatedBy": null,
+      "how": "survived",
+      "eliminations": [],
+      "consistency": 86,
+      "yellow": []
+    },
+    {
+      "match": 5,
+      "place": 8,
+      "points": 4.36,
+      "survivedSec": 34,
+      "eliminatedBy": "Botty",
+      "how": "pushed",
+      "eliminations": [],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 6,
+      "place": 9,
+      "points": 3.59,
+      "survivedSec": 14.7,
+      "eliminatedBy": "Botty",
+      "how": "thrown",
+      "eliminations": [
+        "Big Slam (throw)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 7,
+      "place": 9,
+      "points": 7.53,
+      "survivedSec": 38.4,
+      "eliminatedBy": "Wild Card",
+      "how": "pushed",
+      "eliminations": [
+        "Big Slam (throw)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    },
+    {
+      "match": 8,
+      "place": 8,
+      "points": 6.44,
+      "survivedSec": 11.1,
+      "eliminatedBy": "Bumpy",
+      "how": "thrown",
+      "eliminations": [
+        "Big Slam (shove)",
+        "Botty (throw)"
+      ],
+      "consistency": 100,
+      "yellow": []
+    }
+  ],
+  "human": {
+    "matches": 0,
+    "note": "No human matches recorded yet."
+  },
+  "rivals": [
+    {
+      "name": "Bumpy",
+      "version": 1,
+      "points": 102.2,
+      "consistency": 100,
+      "changes": "First version: honest alliances, rope-save allies, and shove or throw threats toward the ropes."
+    },
+    {
+      "name": "Wild Card",
+      "version": 2,
+      "points": 91.3,
+      "consistency": 100,
+      "changes": "Hype mood won the explore/exploit race, so lean into it — and pounce on stunned wrestlers at the ropes while hyping."
+    },
+    {
+      "name": "The Snake",
+      "version": 2,
+      "points": 84.2,
+      "consistency": 50,
+      "changes": "Turned over a new leaf: a loyal partner now. Also stops pestering wrestlers who keep saying no."
+    },
+    {
+      "name": "Payback",
+      "version": 3,
+      "points": 74.4,
+      "consistency": 100,
+      "changes": "Evade before I get hit: keep away from the grappler and off the ropes, hide behind allies."
+    },
+    {
+      "name": "The Anchor",
+      "version": 2,
+      "points": 70.2,
+      "consistency": 100,
+      "changes": "Bodyguard mode: break up grapples on allies by shoving the grappler, and offer alliances to good partners."
+    },
+    {
+      "name": "The Cheer",
+      "version": 2,
+      "points": 68.1,
+      "consistency": 100,
+      "changes": "Remember betrayers across matches: trust persists and only slowly recovers, so The Snake stops fooling me."
+    },
+    {
+      "name": "Botty",
+      "version": 1,
+      "points": 63.7,
+      "consistency": 100,
+      "changes": "First version: hold the center, save stamina, and dump rope-close or tired foes outward."
+    },
+    {
+      "name": "The Foreman",
+      "version": 1,
+      "points": 54.7,
+      "consistency": 100,
+      "changes": "First version: punch-clock phases, crew double-teams and rope saves, grab only when a throw can land."
+    },
+    {
+      "name": "Big Slam",
+      "version": 3,
+      "points": 40.9,
+      "consistency": 100,
+      "changes": "Fixes lazy exploration: tries every finisher at least twice before trusting the averages."
+    }
+  ]
+}
